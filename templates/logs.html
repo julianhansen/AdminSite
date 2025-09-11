@@ -1,0 +1,41 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Admin Logs - Hansen Admin{% endblock %}
+
+{% block content %}
+<h1 style="color: #2d3748; font-size: 2rem; font-weight: bold; margin-bottom: 2rem;">
+    <i class="fas fa-file-alt" style="color: #667eea; margin-right: 0.5rem;"></i>
+    Admin Portal Logs
+</h1>
+
+<div style="background: #1a202c; color: #e2e8f0; padding: 1.5rem; border-radius: 8px; font-family: 'Courier New', monospace; max-height: 600px; overflow-y: auto; border: 1px solid #4a5568;">
+    {% if logs %}
+        {% for log in logs %}
+            <div style="margin-bottom: 0.5rem; padding: 0.25rem 0; border-bottom: 1px solid #2d3748;">
+                {{ log.strip() }}
+            </div>
+        {% endfor %}
+    {% else %}
+        <div style="color: #a0aec0; font-style: italic;">No logs available</div>
+    {% endif %}
+</div>
+
+<div style="margin-top: 1rem; text-align: center;">
+    <button onclick="refreshLogs()" class="refresh-btn" style="margin-right: 1rem;">
+        <i class="fas fa-sync-alt"></i>
+        Refresh Logs
+    </button>
+    <a href="/" class="admin-link">
+        <i class="fas fa-arrow-left"></i>
+        Back to Dashboard
+    </a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function refreshLogs() {
+        window.location.reload();
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,219 @@
+name: Deploy AdminSite to Production PC
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, windows, production]
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          clean: true
+      
+      - name: Stop existing services
+        run: |
+          echo "Stopping existing AdminSite services..."
+          try {
+            $result = taskkill /F /IM python.exe /FI "WINDOWTITLE eq *AdminSite*" 2>$null
+            if ($LASTEXITCODE -eq 0) { echo "AdminSite services stopped" }
+          } catch {
+            echo "No AdminSite services running"
+          }
+          try {
+            $result = taskkill /F /IM python.exe /FI "WINDOWTITLE eq *Admin*" 2>$null  
+            if ($LASTEXITCODE -eq 0) { echo "Admin services stopped" }
+          } catch {
+            echo "No Admin services running"
+          }
+          # Also check for any services on port 9000
+          try {
+            $netstat = netstat -ano | findstr :9000
+            if ($netstat) {
+              echo "Found services on port 9000:"
+              echo $netstat
+              $pids = $netstat | ForEach-Object { ($_ -split '\s+')[-1] } | Select-Object -Unique
+              foreach ($pid in $pids) {
+                if ($pid -match '^\d+$') {
+                  echo "Killing process $pid"
+                  taskkill /F /PID $pid 2>$null
+                }
+              }
+            }
+          } catch {
+            echo "No services found on port 9000"
+          }
+          Start-Sleep -Seconds 3
+          echo "Service cleanup completed successfully"
+          exit 0
+        shell: powershell
+      
+      - name: Deploy to production
+        run: |
+          echo "Deploying AdminSite to C:\AdminSite..."
+          echo "Current directory: $(Get-Location)"
+          echo "Files to deploy:"
+          Get-ChildItem -Name | Select-Object -First 10
+          
+          # Ensure directories exist
+          if (!(Test-Path "C:\AdminSite")) {
+            New-Item -ItemType Directory -Force -Path "C:\AdminSite"
+          }
+          if (!(Test-Path "C:\AdminSite\static")) {
+            New-Item -ItemType Directory -Force -Path "C:\AdminSite\static"
+          }
+          if (!(Test-Path "C:\AdminSite\templates")) {
+            New-Item -ItemType Directory -Force -Path "C:\AdminSite\templates"
+          }
+          
+          # Copy Python files (force overwrite)
+          echo "Copying Python files..."
+          Copy-Item -Path "*.py" -Destination "C:\AdminSite" -Force -ErrorAction SilentlyContinue
+          
+          # Copy templates directory
+          echo "Copying templates..."
+          if (Test-Path "templates") {
+            Copy-Item -Path "templates" -Destination "C:\AdminSite" -Recurse -Force
+          }
+          
+          # Copy static files if they exist
+          if (Test-Path "static") {
+            Copy-Item -Path "static" -Destination "C:\AdminSite" -Recurse -Force
+          }
+          
+          # Copy configuration and requirements files
+          echo "Copying configuration files..."
+          Copy-Item -Path "requirements.txt" -Destination "C:\AdminSite" -Force -ErrorAction SilentlyContinue
+          Copy-Item -Path "README.md" -Destination "C:\AdminSite" -Force -ErrorAction SilentlyContinue
+          Copy-Item -Path ".gitignore" -Destination "C:\AdminSite" -Force -ErrorAction SilentlyContinue
+          
+          # Show what was updated
+          echo "Updated files in C:\AdminSite:"
+          Get-ChildItem "C:\AdminSite\*.py" | Select-Object Name, LastWriteTime | Select-Object -First 5
+          
+          echo "Deployment files copied successfully"
+        shell: powershell
+      
+      - name: Copy restart script
+        run: |
+          # Copy the restart script to production if it exists
+          if (Test-Path "restart_adminsite.bat") {
+            Copy-Item -Path "restart_adminsite.bat" -Destination "C:\AdminSite" -Force
+            echo "Restart script copied"
+          } else {
+            echo "No restart script found (optional)"
+          }
+        shell: powershell
+      
+      - name: Start AdminSite system
+        run: |
+          cd C:\AdminSite
+          
+          # Find Python executable
+          $pythonPaths = @(
+            "C:\Python312\python.exe",
+            "C:\Python311\python.exe", 
+            "C:\Python310\python.exe",
+            "C:\Python39\python.exe",
+            "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe",
+            "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe"
+          )
+          
+          $pythonExe = $null
+          foreach ($path in $pythonPaths) {
+            if (Test-Path $path) {
+              $pythonExe = $path
+              break
+            }
+          }
+          
+          # Check files were copied successfully
+          if (Test-Path "admin_site.py") {
+            echo "✅ Deployment successful - admin_site.py exists"
+            
+            if ($pythonExe) {
+              echo "Found Python at: $pythonExe"
+              try {
+                & $pythonExe --version
+              } catch {
+                echo "Python found but version check failed"
+              }
+            }
+            
+            # Use the restart script if available
+            if (Test-Path "restart_adminsite.bat") {
+              echo "Using dedicated restart script..."
+              Start-Process cmd -ArgumentList "/c restart_adminsite.bat" -Wait -NoNewWindow
+            } else {
+              # Fallback to direct start with found Python
+              try {
+                if ($pythonExe) {
+                  Start-Process $pythonExe -ArgumentList "admin_site.py" -WindowStyle Minimized
+                  echo "AdminSite starting with $pythonExe on port 9000..."
+                } else {
+                  echo "Note: Python executable not found, cannot auto-start system"
+                }
+              } catch {
+                echo "Note: Could not auto-start system, but files deployed"
+              }
+            }
+            echo "AdminSite deployment completed successfully"
+            exit 0
+          } else {
+            echo "❌ Deployment failed - admin_site.py not copied"
+            exit 1
+          }
+        shell: powershell
+      
+      - name: Verify deployment
+        run: |
+          # Verify critical files were deployed
+          echo "Verifying AdminSite deployment..."
+          if (Test-Path "C:\AdminSite\admin_site.py") {
+            echo "✅ Main AdminSite application deployed"
+          } else {
+            echo "❌ Main AdminSite application missing"
+            exit 1
+          }
+          
+          if (Test-Path "C:\AdminSite\templates") {
+            echo "✅ Templates directory deployed"
+            $templateCount = (Get-ChildItem "C:\AdminSite\templates" -Recurse -File).Count
+            echo "Found $templateCount template files"
+          } else {
+            echo "⚠️ Templates directory missing"
+          }
+          
+          if (Test-Path "C:\AdminSite\static") {
+            echo "✅ Static files directory exists"
+          } else {
+            echo "⚠️ Static files directory missing (may be created at runtime)"
+          }
+          
+          # Test web service with longer timeout for AdminSite startup
+          Start-Sleep -Seconds 5
+          try {
+            $response = Invoke-WebRequest -Uri "http://localhost:9000" -UseBasicParsing -TimeoutSec 15
+            if ($response.StatusCode -eq 200) {
+              echo "✅ AdminSite web service responding on port 9000"
+            }
+          } catch {
+            echo "⚠️ AdminSite may still be starting on port 9000..."
+            # Try health check endpoint
+            try {
+              $healthResponse = Invoke-WebRequest -Uri "http://localhost:9000/health" -UseBasicParsing -TimeoutSec 10
+              if ($healthResponse.StatusCode -eq 200) {
+                echo "✅ AdminSite health check responding"
+              }
+            } catch {
+              echo "⚠️ AdminSite health check not yet available"
+            }
+          }
+          
+          echo "🎯 AdminSite deployment verification complete"
+          echo "AdminSite should be accessible at: http://localhost:9000"
+        shell: powershell

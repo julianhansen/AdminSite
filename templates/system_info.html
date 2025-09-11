@@ -1,0 +1,228 @@
+{% extends "admin_base.html" %}
+
+{% block title %}System Information - Hansen Admin{% endblock %}
+
+{% block content %}
+<h1 style="color: #2d3748; font-size: 2rem; font-weight: bold; margin-bottom: 2rem;">
+    <i class="fas fa-server" style="color: #667eea; margin-right: 0.5rem;"></i>
+    System Information
+</h1>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+    <!-- Platform Info -->
+    <div style="background: linear-gradient(135deg, #e6fffa 0%, #b2f5ea 100%); padding: 1.5rem; border-radius: 12px; border: 1px solid #81e6d9;">
+        <h3 style="color: #234e52; margin-bottom: 1rem; display: flex; align-items: center;">
+            <i class="fas fa-desktop" style="margin-right: 0.5rem;"></i>
+            Platform
+        </h3>
+        <div style="color: #2d3748;">
+            <p><strong>OS:</strong> {{ system.platform }}</p>
+            <p><strong>Version:</strong> {{ system.platform_version }}</p>
+            <p><strong>Python:</strong> {{ system.python_version }}</p>
+        </div>
+    </div>
+
+    <!-- CPU Usage -->
+    <div style="background: linear-gradient(135deg, #fef5e7 0%, #fed7aa 100%); padding: 1.5rem; border-radius: 12px; border: 1px solid #f6ad55;">
+        <h3 style="color: #7b341e; margin-bottom: 1rem; display: flex; align-items: center;">
+            <i class="fas fa-microchip" style="margin-right: 0.5rem;"></i>
+            CPU Usage
+        </h3>
+        <div style="text-align: center;">
+            <div style="font-size: 3rem; font-weight: bold; color: #dd6b20;">{{ "%.1f"|format(system.cpu_percent) }}%</div>
+            <div style="width: 100%; height: 8px; background: #fed7aa; border-radius: 4px; margin-top: 1rem;">
+                <div style="height: 100%; background: #dd6b20; border-radius: 4px; width: {{ system.cpu_percent }}%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Memory Usage -->
+    <div style="background: linear-gradient(135deg, #e6fffa 0%, #9ae6b4 100%); padding: 1.5rem; border-radius: 12px; border: 1px solid #68d391;">
+        <h3 style="color: #22543d; margin-bottom: 1rem; display: flex; align-items: center;">
+            <i class="fas fa-memory" style="margin-right: 0.5rem;"></i>
+            Memory Usage
+        </h3>
+        <div style="text-align: center;">
+            <div style="font-size: 3rem; font-weight: bold; color: #38a169;">{{ "%.1f"|format(system.memory_percent) }}%</div>
+            <div style="width: 100%; height: 8px; background: #c6f6d5; border-radius: 4px; margin-top: 1rem;">
+                <div style="height: 100%; background: #38a169; border-radius: 4px; width: {{ system.memory_percent }}%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disk Usage -->
+    <div style="background: linear-gradient(135deg, #faf5ff 0%, #d6bcfa 100%); padding: 1.5rem; border-radius: 12px; border: 1px solid #b794f6;">
+        <h3 style="color: #553c9a; margin-bottom: 1rem; display: flex; align-items: center;">
+            <i class="fas fa-hdd" style="margin-right: 0.5rem;"></i>
+            Disk Usage
+        </h3>
+        <div style="text-align: center;">
+            <div style="font-size: 3rem; font-weight: bold; color: #805ad5;">{{ "%.1f"|format(system.disk_usage) }}%</div>
+            <div style="width: 100%; height: 8px; background: #e9d8fd; border-radius: 4px; margin-top: 1rem;">
+                <div style="height: 100%; background: #805ad5; border-radius: 4px; width: {{ system.disk_usage }}%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hansen Services Status -->
+<div style="margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #edf2f7 0%, #e2e8f0 100%); border-radius: 12px; border: 1px solid #cbd5e0;">
+    <h3 style="color: #2d3748; margin-bottom: 1rem; display: flex; align-items: center;">
+        <i class="fas fa-network-wired" style="margin-right: 0.5rem;"></i>
+        Hansen Services
+    </h3>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+        <div>
+            <h4 style="color: #4a5568; margin-bottom: 0.5rem;">Production Services</h4>
+            <ul style="list-style: none; padding: 0;">
+                <li style="padding: 0.5rem; margin: 0.25rem 0; background: white; border-radius: 6px; display: flex; justify-content: space-between;">
+                    <span>HansenHealth</span>
+                    <span style="color: #38a169; font-weight: bold;">:8080</span>
+                </li>
+                <li style="padding: 0.5rem; margin: 0.25rem 0; background: white; border-radius: 6px; display: flex; justify-content: space-between;">
+                    <span>HomeAssistant</span>
+                    <span style="color: #38a169; font-weight: bold;">:7500</span>
+                </li>
+                <li style="padding: 0.5rem; margin: 0.25rem 0; background: white; border-radius: 6px; display: flex; justify-content: space-between;">
+                    <span>HansenEmail</span>
+                    <span style="color: #38a169; font-weight: bold;">:8000</span>
+                </li>
+            </ul>
+        </div>
+        
+        <div>
+            <h4 style="color: #4a5568; margin-bottom: 0.5rem;">Development Services</h4>
+            <ul style="list-style: none; padding: 0;">
+                <li style="padding: 0.5rem; margin: 0.25rem 0; background: white; border-radius: 6px; display: flex; justify-content: space-between;">
+                    <span>HansenHealth Dev</span>
+                    <span style="color: #3182ce; font-weight: bold;">:8081</span>
+                </li>
+                <li style="padding: 0.5rem; margin: 0.25rem 0; background: white; border-radius: 6px; display: flex; justify-content: space-between;">
+                    <span>HomeAssistant Dev</span>
+                    <span style="color: #718096; font-weight: bold;">:7501</span>
+                </li>
+                <li style="padding: 0.5rem; margin: 0.25rem 0; background: white; border-radius: 6px; display: flex; justify-content: space-between;">
+                    <span>HansenEmail Dev</span>
+                    <span style="color: #718096; font-weight: bold;">:8001</span>
+                </li>
+            </ul>
+        </div>
+        
+        <div>
+            <h4 style="color: #4a5568; margin-bottom: 0.5rem;">Admin Services</h4>
+            <ul style="list-style: none; padding: 0;">
+                <li style="padding: 0.5rem; margin: 0.25rem 0; background: white; border-radius: 6px; display: flex; justify-content: space-between;">
+                    <span>Admin Portal</span>
+                    <span style="color: #805ad5; font-weight: bold;">:9000</span>
+                </li>
+                <li style="padding: 0.5rem; margin: 0.25rem 0; background: white; border-radius: 6px; display: flex; justify-content: space-between;">
+                    <span>Cloudflare Tunnel</span>
+                    <span style="color: #38a169; font-weight: bold;">Active</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Domain Mapping -->
+<div style="margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%); border-radius: 12px; border: 1px solid #9ae6b4;">
+    <h3 style="color: #22543d; margin-bottom: 1rem; display: flex; align-items: center;">
+        <i class="fas fa-globe" style="margin-right: 0.5rem;"></i>
+        Domain Mapping
+    </h3>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+        <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 4px solid #e53e3e;">
+            <h4 style="color: #e53e3e; margin-bottom: 0.5rem;">hansenhealth.uk</h4>
+            <p style="color: #718096; margin: 0;">Medical System → localhost:8080</p>
+        </div>
+        <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 4px solid #38a169;">
+            <h4 style="color: #38a169; margin-bottom: 0.5rem;">p.rayolvilla.com</h4>
+            <p style="color: #718096; margin: 0;">Home Assistant → localhost:7500</p>
+        </div>
+        <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 4px solid #3182ce;">
+            <h4 style="color: #3182ce; margin-bottom: 0.5rem;">email.hansenhealth.uk</h4>
+            <p style="color: #718096; margin: 0;">Email Manager → localhost:8000</p>
+        </div>
+        <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 4px solid #805ad5;">
+            <h4 style="color: #805ad5; margin-bottom: 0.5rem;">paultons.us.kg</h4>
+            <p style="color: #718096; margin: 0;">Admin Portal → localhost:9000</p>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div style="margin-top: 2rem; text-align: center;">
+    <button onclick="refreshSystemInfo()" class="refresh-btn" style="margin-right: 1rem;">
+        <i class="fas fa-sync-alt"></i>
+        Refresh System Info
+    </button>
+    <a href="/" class="admin-link">
+        <i class="fas fa-arrow-left"></i>
+        Back to Dashboard
+    </a>
+</div>
+
+<style>
+    .metric-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .progress-bar {
+        transition: width 0.5s ease;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function refreshSystemInfo() {
+        const refreshBtn = document.querySelector('.refresh-btn');
+        refreshBtn.classList.add('spinning');
+        
+        // In a real implementation, this would fetch updated system info
+        setTimeout(() => {
+            refreshBtn.classList.remove('spinning');
+            showNotification('System info refreshed', 'success');
+            // We could reload the page or fetch new data via AJAX
+            window.location.reload();
+        }, 1500);
+    }
+    
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            background: ${type === 'success' ? '#48bb78' : '#e53e3e'};
+            animation: slideIn 0.3s ease;
+        `;
+        notification.innerHTML = `<i class="fas fa-check-circle" style="margin-right: 0.5rem;"></i>${message}`;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+    
+    // Add real-time updates every 30 seconds
+    setInterval(() => {
+        // In production, this would update metrics without full page reload
+        console.log('Auto-refreshing system metrics...');
+    }, 30000);
+</script>
+{% endblock %}

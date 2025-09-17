@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClaudeQueue Health Monitor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .health-status {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .status-healthy {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .status-critical {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status-offline {
+            background-color: #f8f9fa;
+            color: #6c757d;
+            border: 1px solid #dee2e6;
+        }
+        
+        .metric-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: white;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .refresh-indicator {
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .refresh-indicator.active {
+            opacity: 1;
+        }
+        
+        .focus-preserving-note {
+            background-color: #e3f2fd;
+            color: #0d47a1;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+                    <div class="container-fluid">
+                        <span class="navbar-brand mb-0 h1">
+                            <i class="fas fa-heartbeat"></i> ClaudeQueue Health Monitor
+                        </span>
+                        <div class="navbar-nav ms-auto">
+                            <span class="nav-item">
+                                <span class="refresh-indicator" id="refreshIndicator">
+                                    <i class="fas fa-sync fa-spin"></i> Updating...
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Focus-Preserving Features -->
+        <div class="row">
+            <div class="col-12">
+                <div class="focus-preserving-note">
+                    <h5><i class="fas fa-shield-alt"></i> Focus-Preserving Health Monitoring</h5>
+                    <p class="mb-2">This health monitoring system is designed to preserve your workflow focus:</p>
+                    <ul class="mb-0">
+                        <li><strong>No Popup Interruptions:</strong> All monitoring runs silently in the background</li>
+                        <li><strong>System Tray Notifications:</strong> Critical alerts appear unobtrusively in the system tray</li>
+                        <li><strong>Silent Logging:</strong> All health data is logged to <code>data/health_monitor.log</code></li>
+                        <li><strong>Dashboard Integration:</strong> View comprehensive health status without disruption</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overall Status -->
+        <div class="row">
+            <div class="col-12">
+                <div id="overallStatus" class="health-status">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-circle-notch fa-spin fa-2x" id="statusIcon"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-1" id="statusText">Loading...</h4>
+                            <p class="mb-0" id="statusMessage">Initializing health monitor...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="metric-card text-center">
+                    <div class="metric-value text-primary" id="apiResponseTime">--</div>
+                    <div class="text-muted">API Response (ms)</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card text-center">
+                    <div class="metric-value text-success" id="cpuUsage">--%</div>
+                    <div class="text-muted">CPU Usage</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card text-center">
+                    <div class="metric-value text-info" id="memoryUsage">--%</div>
+                    <div class="text-muted">Memory Usage</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card text-center">
+                    <div class="metric-value text-warning" id="queueBacklog">--</div>
+                    <div class="text-muted">Queue Backlog</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts and Warnings -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Critical Alerts</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="criticalAlerts">
+                            <div class="text-muted">No critical alerts</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="fas fa-exclamation-circle"></i> Warnings</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="warnings">
+                            <div class="text-muted">No warnings</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Metrics -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-chart-line"></i> Detailed Health Metrics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="metricsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Metric</th>
+                                        <th>Value</th>
+                                        <th>Status</th>
+                                        <th>Message</th>
+                                        <th>Last Updated</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted">Loading metrics...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Chart Placeholder -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-history"></i> Health History</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="healthHistory" style="min-height: 200px;">
+                            <div class="text-center text-muted mt-5">
+                                <i class="fas fa-chart-area fa-3x mb-3"></i>
+                                <p>Health history visualization will be available once data is collected</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        class HealthDashboard {
+            constructor() {
+                this.updateInterval = null;
+                this.isUpdating = false;
+            }
+
+            async fetchHealthStatus() {
+                try {
+                    const response = await fetch('/api/health/summary');
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    console.error('Failed to fetch health status:', error);
+                    return {
+                        overall_status: 'error',
+                        message: `Failed to fetch health data: ${error.message}`,
+                        monitoring_active: false,
+                        alerts: { critical: 0, warnings: 0, healthy: 0 },
+                        key_metrics: {}
+                    };
+                }
+            }
+
+            async fetchDetailedMetrics() {
+                try {
+                    const response = await fetch('/api/health/metrics');
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    console.error('Failed to fetch detailed metrics:', error);
+                    return { metrics: {} };
+                }
+            }
+
+            async fetchAlerts() {
+                try {
+                    const response = await fetch('/api/health/alerts');
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    console.error('Failed to fetch alerts:', error);
+                    return { critical: [], warnings: [] };
+                }
+            }
+
+            updateOverallStatus(status) {
+                const statusDiv = document.getElementById('overallStatus');
+                const statusIcon = document.getElementById('statusIcon');
+                const statusText = document.getElementById('statusText');
+                const statusMessage = document.getElementById('statusMessage');
+
+                // Remove existing status classes
+                statusDiv.className = 'health-status';
+                
+                // Set icon and styling based on status
+                switch (status.overall_status) {
+                    case 'healthy':
+                        statusDiv.classList.add('status-healthy');
+                        statusIcon.className = 'fas fa-check-circle fa-2x text-success';
+                        statusText.textContent = 'System Healthy';
+                        break;
+                    case 'warning':
+                        statusDiv.classList.add('status-warning');
+                        statusIcon.className = 'fas fa-exclamation-triangle fa-2x text-warning';
+                        statusText.textContent = 'System Warning';
+                        break;
+                    case 'critical':
+                        statusDiv.classList.add('status-critical');
+                        statusIcon.className = 'fas fa-exclamation-circle fa-2x text-danger';
+                        statusText.textContent = 'System Critical';
+                        break;
+                    case 'offline':
+                        statusDiv.classList.add('status-offline');
+                        statusIcon.className = 'fas fa-times-circle fa-2x text-secondary';
+                        statusText.textContent = 'System Offline';
+                        break;
+                    default:
+                        statusDiv.classList.add('status-offline');
+                        statusIcon.className = 'fas fa-question-circle fa-2x text-secondary';
+                        statusText.textContent = 'Status Unknown';
+                }
+
+                statusMessage.textContent = status.message || 'Monitoring active';
+            }
+
+            updateKeyMetrics(keyMetrics) {
+                // Update API response time
+                const apiHealth = keyMetrics.api_health;
+                if (apiHealth) {
+                    const responseTime = typeof apiHealth.value === 'number' ? 
+                        Math.round(apiHealth.value * 1000) : '--';
+                    document.getElementById('apiResponseTime').textContent = responseTime;
+                }
+
+                // Update CPU usage
+                const cpuUsage = keyMetrics.cpu_usage;
+                if (cpuUsage) {
+                    document.getElementById('cpuUsage').textContent = 
+                        typeof cpuUsage.value === 'number' ? 
+                        cpuUsage.value.toFixed(1) + '%' : '--%';
+                }
+
+                // Update memory usage
+                const memoryUsage = keyMetrics.memory_usage;
+                if (memoryUsage) {
+                    document.getElementById('memoryUsage').textContent = 
+                        typeof memoryUsage.value === 'number' ? 
+                        memoryUsage.value.toFixed(1) + '%' : '--%';
+                }
+
+                // Update queue backlog
+                const queueBacklog = keyMetrics.queue_backlog;
+                if (queueBacklog) {
+                    document.getElementById('queueBacklog').textContent = 
+                        typeof queueBacklog.value === 'number' ? 
+                        queueBacklog.value : '--';
+                }
+            }
+
+            updateDetailedMetrics(metricsData) {
+                const tbody = document.querySelector('#metricsTable tbody');
+                tbody.innerHTML = '';
+
+                const metrics = metricsData.metrics || {};
+                
+                if (Object.keys(metrics).length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No metrics available</td></tr>';
+                    return;
+                }
+
+                Object.entries(metrics).forEach(([name, metric]) => {
+                    const row = document.createElement('tr');
+                    
+                    const statusBadge = this.getStatusBadge(metric.status);
+                    const formattedValue = this.formatMetricValue(name, metric.value);
+                    const formattedTime = new Date(metric.timestamp).toLocaleTimeString();
+                    
+                    row.innerHTML = `
+                        <td><strong>${this.formatMetricName(name)}</strong></td>
+                        <td>${formattedValue}</td>
+                        <td>${statusBadge}</td>
+                        <td>${metric.message || '-'}</td>
+                        <td>${formattedTime}</td>
+                    `;
+                    
+                    tbody.appendChild(row);
+                });
+            }
+
+            updateAlerts(alertsData) {
+                // Update critical alerts
+                const criticalDiv = document.getElementById('criticalAlerts');
+                if (alertsData.critical && alertsData.critical.length > 0) {
+                    criticalDiv.innerHTML = alertsData.critical.map(alert => `
+                        <div class="alert alert-danger alert-sm mb-2">
+                            <strong>${this.formatMetricName(alert.metric)}</strong>: ${alert.message}
+                        </div>
+                    `).join('');
+                } else {
+                    criticalDiv.innerHTML = '<div class="text-muted">No critical alerts</div>';
+                }
+
+                // Update warnings
+                const warningsDiv = document.getElementById('warnings');
+                if (alertsData.warnings && alertsData.warnings.length > 0) {
+                    warningsDiv.innerHTML = alertsData.warnings.map(alert => `
+                        <div class="alert alert-warning alert-sm mb-2">
+                            <strong>${this.formatMetricName(alert.metric)}</strong>: ${alert.message}
+                        </div>
+                    `).join('');
+                } else {
+                    warningsDiv.innerHTML = '<div class="text-muted">No warnings</div>';
+                }
+            }
+
+            getStatusBadge(status) {
+                const badges = {
+                    healthy: '<span class="badge bg-success">Healthy</span>',
+                    warning: '<span class="badge bg-warning">Warning</span>',
+                    critical: '<span class="badge bg-danger">Critical</span>',
+                    offline: '<span class="badge bg-secondary">Offline</span>'
+                };
+                return badges[status] || '<span class="badge bg-secondary">Unknown</span>';
+            }
+
+            formatMetricName(name) {
+                return name.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            }
+
+            formatMetricValue(name, value) {
+                if (typeof value === 'number') {
+                    if (name.includes('usage') && name !== 'queue_backlog') {
+                        return value.toFixed(1) + '%';
+                    } else if (name === 'api_health') {
+                        return (value * 1000).toFixed(0) + 'ms';
+                    } else if (name === 'task_failure_rate') {
+                        return (value * 100).toFixed(1) + '%';
+                    }
+                    return value.toString();
+                }
+                return value || '-';
+            }
+
+            showRefreshIndicator() {
+                document.getElementById('refreshIndicator').classList.add('active');
+            }
+
+            hideRefreshIndicator() {
+                document.getElementById('refreshIndicator').classList.remove('active');
+            }
+
+            async updateDashboard() {
+                if (this.isUpdating) return;
+                
+                this.isUpdating = true;
+                this.showRefreshIndicator();
+
+                try {
+                    // Fetch all data in parallel
+                    const [statusData, metricsData, alertsData] = await Promise.all([
+                        this.fetchHealthStatus(),
+                        this.fetchDetailedMetrics(),
+                        this.fetchAlerts()
+                    ]);
+
+                    // Update UI components
+                    this.updateOverallStatus(statusData);
+                    this.updateKeyMetrics(statusData.key_metrics || {});
+                    this.updateDetailedMetrics(metricsData);
+                    this.updateAlerts(alertsData);
+
+                } catch (error) {
+                    console.error('Dashboard update error:', error);
+                } finally {
+                    this.isUpdating = false;
+                    setTimeout(() => this.hideRefreshIndicator(), 500);
+                }
+            }
+
+            start() {
+                // Initial update
+                this.updateDashboard();
+
+                // Set up auto-refresh every 30 seconds
+                this.updateInterval = setInterval(() => {
+                    this.updateDashboard();
+                }, 30000);
+
+                console.log('Health dashboard started');
+            }
+
+            stop() {
+                if (this.updateInterval) {
+                    clearInterval(this.updateInterval);
+                    this.updateInterval = null;
+                }
+                console.log('Health dashboard stopped');
+            }
+        }
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            const dashboard = new HealthDashboard();
+            dashboard.start();
+
+            // Clean up when page unloads
+            window.addEventListener('beforeunload', () => {
+                dashboard.stop();
+            });
+        });
+    </script>
+</body>
+</html>

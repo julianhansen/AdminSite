@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/julia/.claude/agents/shared/**)",
+      "mcp__context__resolve-library-id"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

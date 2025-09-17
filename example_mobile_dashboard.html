@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Dashboard - Mobile Optimized</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Mobile-optimized base styles */
+        body { font-size: 16px; line-height: 1.6; }
+        .touch-target { min-height: 44px; min-width: 44px; }
+        .number-display { font-size: clamp(1.5rem, 4vw, 2.5rem); }
+    </style>
+</head>
+<body class="bg-gray-50 p-4">
+    <header class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-900 mb-2">Health Dashboard</h1>
+        <p class="text-gray-600">Today's metrics and trends</p>
+    </header>
+
+    <!-- Key Metrics Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white p-6 rounded-lg shadow-sm border">
+            <h3 class="text-sm font-medium text-gray-500 mb-2">Weight</h3>
+            <div class="number-display font-bold text-blue-600">185 lbs</div>
+            <p class="text-xs text-gray-400 mt-1">-2 lbs this week</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-sm border">
+            <h3 class="text-sm font-medium text-gray-500 mb-2">Steps</h3>
+            <div class="number-display font-bold text-green-600">8,432</div>
+            <p class="text-xs text-gray-400 mt-1">Goal: 10,000</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-sm border">
+            <h3 class="text-sm font-medium text-gray-500 mb-2">Heart Rate</h3>
+            <div class="number-display font-bold text-red-600">72 bpm</div>
+            <p class="text-xs text-gray-400 mt-1">Resting rate</p>
+        </div>
+    </div>
+
+    <!-- Chart Section -->
+    <div class="bg-white p-4 rounded-lg shadow-sm border mb-6">
+        <h3 class="text-lg font-semibold mb-4">7-Day Weight Trend</h3>
+        <div class="relative h-64 sm:h-80">
+            <canvas id="weightChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Additional Chart -->
+    <div class="bg-white p-4 rounded-lg shadow-sm border">
+        <h3 class="text-lg font-semibold mb-4">Daily Steps</h3>
+        <div class="relative h-64 sm:h-80">
+            <canvas id="stepsChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // Mobile-optimized Chart.js configuration
+        const mobileChartDefaults = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true,
+                        font: { size: 14 }
+                    }
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    titleFont: { size: 14 },
+                    bodyFont: { size: 13 },
+                    padding: 12
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { font: { size: 12 } }
+                },
+                y: {
+                    ticks: { font: { size: 12 } }
+                }
+            },
+            interaction: {
+                mode: 'nearest',
+                axis: 'x',
+                intersect: false
+            }
+        };
+
+        // Weight trend chart
+        new Chart(document.getElementById('weightChart'), {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Weight (lbs)',
+                    data: [187, 186.5, 186, 185.5, 185.2, 185, 185],
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: mobileChartDefaults
+        });
+
+        // Steps chart
+        new Chart(document.getElementById('stepsChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Steps',
+                    data: [8500, 9200, 7800, 10100, 8432, 9800, 11200],
+                    backgroundColor: '#10b981',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                ...mobileChartDefaults,
+                scales: {
+                    ...mobileChartDefaults.scales,
+                    y: {
+                        ...mobileChartDefaults.scales.y,
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

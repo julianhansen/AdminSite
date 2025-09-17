@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClaudeQueue - Todo Manager</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .priority-select {
+            background-color: white;
+        }
+
+        .queue-btn {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .queue-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .queue-btn:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .status-message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            display: none;
+        }
+
+        .status-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Dashboard</a>
+
+        <h1>📝 ClaudeQueue Todo Manager</h1>
+
+        <form id="todoForm">
+            <div class="form-group">
+                <label for="taskDescription">Task Description:</label>
+                <textarea id="taskDescription" name="taskDescription" placeholder="Describe the task you want to add to the queue..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="workflowType">Workflow Type:</label>
+                <select id="workflowType" name="workflowType" required>
+                    <option value="">Select workflow type...</option>
+                    <option value="planning">Planning</option>
+                    <option value="coding">Coding</option>
+                    <option value="both">Both (Planning + Coding)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Priority:</label>
+                <select id="priority" name="priority" class="priority-select" required>
+                    <option value="">Select priority...</option>
+                    <option value="1">High (1)</option>
+                    <option value="2">Medium-High (2)</option>
+                    <option value="3">Normal (3)</option>
+                    <option value="4">Medium-Low (4)</option>
+                    <option value="5">Low (5)</option>
+                </select>
+            </div>
+
+            <button type="button" class="queue-btn" id="createPromptBtn">Create Prompt</button>
+        </form>
+
+        <!-- Generated Prompt Preview Section -->
+        <div id="promptPreview" style="display: none; margin-top: 30px; padding: 20px; background-color: #f8f9fa; border-radius: 8px; border: 1px solid #dee2e6;">
+            <h3>📝 Generated Claude Prompt</h3>
+            <textarea id="generatedPrompt" style="width: 100%; min-height: 200px; margin-bottom: 15px; font-family: monospace; font-size: 13px;" placeholder="Generated prompt will appear here..."></textarea>
+            <div style="display: flex; gap: 15px;">
+                <button type="button" class="queue-btn" id="queueTaskBtn" style="width: auto; flex: 1;">Queue Task</button>
+                <button type="button" class="queue-btn" id="editMoreBtn" style="width: auto; flex: 1; background-color: #6c757d;">← Edit More</button>
+            </div>
+        </div>
+
+        <div id="statusMessage" class="status-message"></div>
+    </div>
+
+    <script>
+        // Create Prompt button handler
+        document.getElementById('createPromptBtn').addEventListener('click', async function() {
+            const taskDescription = document.getElementById('taskDescription').value.trim();
+            const workflowType = document.getElementById('workflowType').value;
+            const priority = document.getElementById('priority').value;
+
+            if (!taskDescription || !workflowType || !priority) {
+                showStatus('Please fill in all fields before creating prompt', 'error');
+                return;
+            }
+
+            const btn = this;
+            btn.disabled = true;
+            btn.textContent = 'Generating Prompt...';
+
+            try {
+                // Generate optimized Claude prompt
+                const generatedPrompt = generateClaudePrompt(taskDescription, workflowType, priority);
+
+                // Show the prompt preview section
+                document.getElementById('generatedPrompt').value = generatedPrompt;
+                document.getElementById('promptPreview').style.display = 'block';
+
+                showStatus('Prompt generated! Review and edit if needed, then click "Queue Task"', 'success');
+
+                // Scroll to prompt preview
+                document.getElementById('promptPreview').scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                showStatus('Error generating prompt: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Create Prompt';
+            }
+        });
+
+        // Queue Task button handler (after prompt review)
+        document.getElementById('queueTaskBtn').addEventListener('click', async function() {
+            const formData = new FormData(document.getElementById('todoForm'));
+            const editedPrompt = document.getElementById('generatedPrompt').value.trim();
+
+            if (!editedPrompt) {
+                showStatus('Please provide a prompt before queueing', 'error');
+                return;
+            }
+
+            const btn = this;
+            btn.disabled = true;
+            btn.textContent = 'Queueing Task...';
+
+            try {
+                const response = await fetch('/api/queue-todo', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        taskDescription: formData.get('taskDescription'),
+                        workflowType: formData.get('workflowType'),
+                        priority: parseInt(formData.get('priority')),
+                        claudePrompt: editedPrompt
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showStatus(result.message || 'Task queued successfully!', 'success');
+
+                    // Clear form and hide prompt preview
+                    document.getElementById('todoForm').reset();
+                    document.getElementById('promptPreview').style.display = 'none';
+                    document.getElementById('generatedPrompt').value = '';
+                } else {
+                    throw new Error(result.error || 'Failed to queue task');
+                }
+
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Queue Task';
+            }
+        });
+
+        // Edit More button handler
+        document.getElementById('editMoreBtn').addEventListener('click', function() {
+            document.getElementById('promptPreview').style.display = 'none';
+            document.getElementById('taskDescription').focus();
+        });
+
+        // Generate optimized Claude prompt
+        function generateClaudePrompt(taskDescription, workflowType, priority) {
+            const priorityText = {
+                '1': 'HIGH PRIORITY',
+                '2': 'Medium-High Priority',
+                '3': 'Normal Priority',
+                '4': 'Medium-Low Priority',
+                '5': 'Low Priority'
+            };
+
+            const workflowContext = {
+                'planning': 'This is a PLANNING task - focus on research, analysis, and strategic thinking. Do not write code.',
+                'coding': 'This is a CODING task - focus on implementation, debugging, and technical solutions.',
+                'both': 'This is a PLANNING + CODING task - start with planning/analysis, then move to implementation.'
+            };
+
+            let prompt = `${priorityText[priority]} Task\n\n`;
+            prompt += `${workflowContext[workflowType]}\n\n`;
+            prompt += `Task Description:\n${taskDescription}\n\n`;
+
+            if (workflowType === 'coding' || workflowType === 'both') {
+                prompt += `Requirements:\n`;
+                prompt += `- **AGENT-FIRST**: Check if specialized agents exist for this type of work (DEPLOYMENT_SUBAGENT, DATABASE_ARCHITECTURE_SUBAGENT, etc.)\n`;
+                prompt += `- Use COORDINATOR_AGENT to route to appropriate specialist if available\n`;
+                prompt += `- Follow existing code patterns and conventions\n`;
+                prompt += `- Test your changes thoroughly\n`;
+                prompt += `- Provide clear implementation steps\n`;
+                prompt += `- Handle error cases appropriately\n\n`;
+            }
+
+            if (workflowType === 'planning' || workflowType === 'both') {
+                prompt += `Analysis Requirements:\n`;
+                prompt += `- **AGENT-FIRST**: Start with COORDINATOR_AGENT to identify if specialized agents exist for this task\n`;
+                prompt += `- Check C:\\Users\\julia\\.claude\\agents\\shared\\ for relevant agents (DEPLOYMENT_SUBAGENT, VERIFICATION_FINISHUP_AGENT, etc.)\n`;
+                prompt += `- Consider multiple approaches\n`;
+                prompt += `- Identify potential challenges\n`;
+                prompt += `- Provide actionable recommendations\n`;
+                prompt += `- Consider system-wide impacts\n\n`;
+            }
+
+            prompt += `Context: This system follows agent-first methodology per CLAUDE.md - use existing agents rather than manual work when available.\n\n`;
+            prompt += `Please provide a complete solution with clear explanations.`;
+
+            return prompt;
+        }
+
+        // Status message helper
+        function showStatus(message, type) {
+            const statusMessage = document.getElementById('statusMessage');
+            statusMessage.className = `status-message status-${type}`;
+            statusMessage.textContent = message;
+            statusMessage.style.display = 'block';
+
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusMessage.style.display = 'none';
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>

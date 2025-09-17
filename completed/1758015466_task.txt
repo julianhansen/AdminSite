@@ -1,0 +1,1 @@
+Create /todo command that accepts: task description, workflow type (planning/coding/both), and priority. Auto-routes to appropriate Claude worker based on workflow type. Save to C:\Users\julia\ClaudeQueue\todos\{timestamp}_{workflow}.txt

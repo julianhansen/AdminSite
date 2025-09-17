@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClaudeQueue Task Summary</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --accent-blue: #3498db;
+            --accent-green: #27ae60;
+            --accent-red: #e74c3c;
+            --accent-orange: #e67e22;
+            --border-color: #404040;
+            --hover-bg: #333333;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .filter-controls {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+        }
+
+        .task-table {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .task-header {
+            display: grid;
+            grid-template-columns: 80px 2fr 100px 120px 3fr 100px;
+            align-items: center;
+            padding: 1rem;
+            font-weight: bold;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .task-row {
+            display: grid;
+            grid-template-columns: 80px 2fr 100px 120px 3fr 100px;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.2s;
+        }
+
+        .task-row:hover {
+            background: var(--hover-bg);
+        }
+
+        .task-row:last-child {
+            border-bottom: none;
+        }
+
+        .task-shortcode {
+            font-family: monospace;
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+
+        .task-duration {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .task-verdict {
+            font-weight: bold;
+            text-align: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        .verdict-accept {
+            background: rgba(39, 174, 96, 0.2);
+            color: #27ae60;
+        }
+
+        .verdict-reject {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+
+        .verdict-consider {
+            background: rgba(230, 126, 34, 0.2);
+            color: #e67e22;
+        }
+
+        .verdict-pending {
+            background: rgba(52, 152, 219, 0.2);
+            color: #3498db;
+        }
+
+        .task-summary {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .view-link {
+            color: var(--accent-blue);
+            text-decoration: none;
+            padding: 0.25rem 0.5rem;
+            border: 1px solid var(--accent-blue);
+            border-radius: 4px;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .view-link:hover {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .refresh-btn {
+            background: var(--accent-green);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .refresh-btn:hover {
+            background: #229954;
+        }
+
+        .claude-queue-link {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--accent-blue);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.2s;
+        }
+
+        .claude-queue-link:hover {
+            background: #2980b9;
+        }
+
+        @media (max-width: 768px) {
+            .task-header,
+            .task-row {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .filter-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 ClaudeQueue Task Summary</h1>
+        <p>Analysis results with links to full Claude outputs</p>
+        <a href="http://localhost:7600" class="claude-queue-link">📋 ClaudeQueue Dashboard</a>
+    </div>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalTasks">0</div>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="acceptedTasks">0</div>
+                <div class="stat-label">Accepted</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="rejectedTasks">0</div>
+                <div class="stat-label">Rejected</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avgDuration">0s</div>
+                <div class="stat-label">Avg Duration</div>
+            </div>
+        </div>
+
+        <div class="filter-controls">
+            <button class="filter-btn active" onclick="filterTasks('all')">All</button>
+            <button class="filter-btn" onclick="filterTasks('accept')">Accept</button>
+            <button class="filter-btn" onclick="filterTasks('reject')">Reject</button>
+            <button class="filter-btn" onclick="filterTasks('consider')">Consider</button>
+            <button class="filter-btn" onclick="filterTasks('pending')">Pending</button>
+            <button class="refresh-btn" onclick="refreshTasks()">🔄 Refresh</button>
+        </div>
+
+        <div class="task-table">
+            <div class="task-header">
+                <div>Code</div>
+                <div>Task Description</div>
+                <div>Duration</div>
+                <div>Verdict</div>
+                <div>Key Finding</div>
+                <div>View Output</div>
+            </div>
+
+            <!-- Example task entries -->
+            <div class="task-row" data-verdict="reject">
+                <div class="task-shortcode">CKA1</div>
+                <div>ClaudeKit Analysis</div>
+                <div class="task-duration">201s</div>
+                <div class="task-verdict verdict-reject">REJECT</div>
+                <div class="task-summary">Architecture mismatch, existing agents superior</div>
+                <div><a href="http://localhost:7600/tasks/35" class="view-link">View Full</a></div>
+            </div>
+
+            <div class="task-row" data-verdict="reject">
+                <div class="task-shortcode">VCA3</div>
+                <div>VS Code Extension Analysis</div>
+                <div class="task-duration">80s</div>
+                <div class="task-verdict verdict-reject">REJECT</div>
+                <div class="task-summary">Workflow fragmentation, lacks multi-system integration</div>
+                <div><a href="http://localhost:7600/tasks/43" class="view-link">View Full</a></div>
+            </div>
+
+            <div class="task-row" data-verdict="pending">
+                <div class="task-shortcode">VCA4</div>
+                <div>VS Code Extension Analysis (Retry)</div>
+                <div class="task-duration">---</div>
+                <div class="task-verdict verdict-pending">PENDING</div>
+                <div class="task-summary">Analysis in progress...</div>
+                <div><a href="http://localhost:7600/tasks/43" class="view-link">Monitor</a></div>
+            </div>
+
+            <!-- Dynamic tasks will be added here -->
+            <div id="dynamicTasks"></div>
+        </div>
+    </div>
+
+    <script>
+        function filterTasks(filter) {
+            // Update active filter button
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Show/hide tasks based on filter
+            document.querySelectorAll('.task-row').forEach(row => {
+                if (filter === 'all') {
+                    row.style.display = 'grid';
+                } else {
+                    const verdict = row.dataset.verdict;
+                    row.style.display = verdict === filter ? 'grid' : 'none';
+                }
+            });
+            updateStats();
+        }
+
+        function refreshTasks() {
+            // This would fetch from ClaudeQueue API in a real implementation
+            console.log('Refreshing tasks from ClaudeQueue...');
+
+            // For now, just update the timestamp
+            const now = new Date().toLocaleTimeString();
+            document.querySelector('.header p').textContent = `Analysis results with links to full Claude outputs (Updated: ${now})`;
+        }
+
+        function updateStats() {
+            const visibleTasks = document.querySelectorAll('.task-row[style*="grid"], .task-row:not([style])');
+            const totalTasks = visibleTasks.length;
+            let accepted = 0, rejected = 0, durations = [];
+
+            visibleTasks.forEach(task => {
+                const verdict = task.dataset.verdict;
+                if (verdict === 'accept') accepted++;
+                if (verdict === 'reject') rejected++;
+
+                const durationText = task.querySelector('.task-duration').textContent;
+                const duration = parseInt(durationText.replace('s', ''));
+                if (!isNaN(duration)) durations.push(duration);
+            });
+
+            const avgDuration = durations.length > 0 ?
+                Math.round(durations.reduce((a, b) => a + b) / durations.length) : 0;
+
+            document.getElementById('totalTasks').textContent = totalTasks;
+            document.getElementById('acceptedTasks').textContent = accepted;
+            document.getElementById('rejectedTasks').textContent = rejected;
+            document.getElementById('avgDuration').textContent = avgDuration + 's';
+        }
+
+        // Initialize stats on page load
+        window.onload = updateStats;
+    </script>
+</body>
+</html>

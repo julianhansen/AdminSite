@@ -1,0 +1,1 @@
+Update the HTML todo form to: 1) Change "Queue Task" to "Create Prompt", 2) Generate and display the full Claude prompt in an editable text box, 3) Add new "Queue Task" button below the prompt box, 4) Allow editing the prompt before final queueing. This gives better control over Claude prompt quality.

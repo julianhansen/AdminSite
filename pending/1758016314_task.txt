@@ -1,0 +1,1 @@
+Create a simple HTML todo page at localhost:7600/todos with: 1) Text input for task, 2) Dropdown for type (coding/planning/research), 3) Execute button that creates a file in C:\Users\julia\ClaudeQueue\pending\, 4) Backend endpoint in app.py to handle the file creation. Start simple - just these basics.

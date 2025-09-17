@@ -1,0 +1,1 @@
+Create HTML todo page at localhost:7600/todos with fields: task description, workflow type (planning/coding/both), priority, and Queue button. Save todos to C:\Users\julia\ClaudeQueue\todos

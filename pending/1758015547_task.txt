@@ -1,0 +1,26 @@
+Create /todo command that accepts: task description, workflow type (planning/coding/both), and priority. Auto-routes to appropriate Claude worker based on workflow type. Save to C:\Users\julia\ClaudeQueue\todos\{timestamp}_{workflow}.txt
+
+Your New Todo List (Simple Text File):
+
+Create C:\Users\julia\ClaudeQueue\todo_list.txt:
+[ ] Create HTML todo page for ClaudeQueue
+[ ] Fix focus-stealing health check on d_pc
+[ ] Build planning→coding workflow system
+[ ] Create /status command to check queue
+[ ] Document file-based queue system
+
+The /todo Command to Create:
+
+---
+description: Add todo with smart routing
+---
+
+Task: $1
+Workflow: $2 (planning|coding|both)
+Priority: $3 (high|normal|low)
+
+If planning: Add [PLANNING] prefix
+If coding: Add [CODING] prefix
+If both: Create two tasks - planning first, then coding
+
+Save to: C:\Users\julia\ClaudeQueue\pending\{timestamp}_{workflow}_{priority}.txt

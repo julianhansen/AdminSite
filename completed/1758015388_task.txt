@@ -1,0 +1,1 @@
+CODING: Implement focus-preserving health check based on planning results. Modify to use system tray or silent logging instead of popup.

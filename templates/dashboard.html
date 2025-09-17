@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClaudeQueue - Two-Queue Task Automation</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #64748b;
+            --success-color: #059669;
+            --warning-color: #d97706;
+            --error-color: #dc2626;
+            --coding-color: #8b5cf6;
+            --planning-color: #10b981;
+            --bg-color: #0f172a;
+            --surface-color: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --border-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), #3b82f6);
+            padding: 1rem 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header .status {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 0.5rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--success-color);
+        }
+
+        .status-dot.warning { background-color: var(--warning-color); }
+        .status-dot.error { background-color: var(--error-color); }
+
+        .nav {
+            background-color: var(--surface-color);
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background-color: var(--primary-color);
+            color: var(--text-primary);
+        }
+
+        .main-content {
+            padding: 2rem 0;
+        }
+
+        .queue-section {
+            margin-bottom: 3rem;
+        }
+
+        .queue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding: 1rem 1.5rem;
+            background: var(--surface-color);
+            border-radius: 0.75rem;
+            border: 2px solid;
+        }
+
+        .coding-queue .queue-header {
+            border-color: var(--coding-color);
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(139, 92, 246, 0.05));
+        }
+
+        .planning-queue .queue-header {
+            border-color: var(--planning-color);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+        }
+
+        .queue-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .queue-icon {
+            width: 24px;
+            height: 24px;
+            padding: 4px;
+            border-radius: 50%;
+        }
+
+        .coding-queue .queue-icon {
+            background-color: var(--coding-color);
+        }
+
+        .planning-queue .queue-icon {
+            background-color: var(--planning-color);
+        }
+
+        .queue-stats {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .queue-stat {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background-color: var(--surface-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-icon {
+            width: 24px;
+            height: 24px;
+            opacity: 0.7;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-coding {
+            background-color: var(--coding-color);
+            color: white;
+        }
+
+        .btn-coding:hover {
+            background-color: #7c3aed;
+        }
+
+        .btn-planning {
+            background-color: var(--planning-color);
+            color: white;
+        }
+
+        .btn-planning:hover {
+            background-color: #059669;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--surface-color);
+            color: var(--text-primary);
+        }
+
+        .task-list {
+            background-color: var(--surface-color);
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .task-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .task-meta {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 1rem;
+        }
+
+        .task-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .task-shortcode {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending { background-color: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+        .status-running { background-color: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+        .status-completed { background-color: rgba(5, 150, 105, 0.2); color: #059669; }
+        .status-failed { background-color: rgba(220, 38, 38, 0.2); color: #dc2626; }
+
+        .quick-add-form {
+            background-color: var(--surface-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .queue-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .queue-option {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .queue-option.coding {
+            border-color: var(--coding-color);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .queue-option.planning {
+            border-color: var(--planning-color);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .queue-option.selected {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .queue-option.coding.selected {
+            background: rgba(139, 92, 246, 0.2);
+        }
+
+        .queue-option.planning.selected {
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .queue-option-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .queue-option-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        }
+
+        .shortcode-input {
+            font-family: monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background-color: rgba(5, 150, 105, 0.1);
+            border: 1px solid rgba(5, 150, 105, 0.2);
+            color: #059669;
+        }
+
+        .alert-error {
+            background-color: rgba(220, 38, 38, 0.1);
+            border: 1px solid rgba(220, 38, 38, 0.2);
+            color: #dc2626;
+        }
+
+        .hidden { display: none; }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                flex-direction: column;
+            }
+
+            .queue-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1>
+                    ⚡ ClaudeQueue
+                    <span style="font-size: 0.8rem; opacity: 0.8;">Two-Queue Task Automation</span>
+                </h1>
+                <div class="status">
+                    <div class="status-indicator">
+                        <div class="status-dot" id="systemStatus"></div>
+                        <span id="systemStatusText">System Online</span>
+                    </div>
+                    <div class="status-indicator">
+                        <div class="status-dot" id="schedulerStatus"></div>
+                        <span>Scheduler Running</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <div class="container">
+            <div class="nav-links">
+                <a href="/" class="active">Dashboard</a>
+                <a href="/tasks">Tasks</a>
+                <a href="/todos">Todos</a>
+                <a href="/claudequeue-summary">Summary</a>
+                <a href="/templates">Templates</a>
+                <a href="/history">History</a>
+                <a href="/settings">Settings</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Alerts -->
+            <div id="alerts"></div>
+
+            <!-- Quick Task Addition -->
+            <div class="quick-add-form">
+                <h3 class="card-title" style="margin-bottom: 1rem;">🚀 Quick Add Task</h3>
+                
+                <!-- Queue Selection -->
+                <div class="queue-selector">
+                    <div class="queue-option coding selected" onclick="selectQueue('coding')">
+                        <div class="queue-option-title">💻 Coding Queue</div>
+                        <div class="queue-option-description">Implementation, debugging, code changes<br/>Uses project context & agent</div>
+                    </div>
+                    <div class="queue-option planning" onclick="selectQueue('planning')">
+                        <div class="queue-option-title">🧠 Planning Queue</div>
+                        <div class="queue-option-description">Research, planning, discussions<br/>Always planning mode</div>
+                    </div>
+                </div>
+
+                <form id="quickAddForm">
+                    <input type="hidden" id="queueType" value="coding" />
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label" for="shortcode">Shortcode</label>
+                            <input type="text" class="form-input shortcode-input" id="shortcode" 
+                                   placeholder="e.g., CQA1" maxlength="6"
+                                   pattern="[A-Z]{2,4}[0-9]{1,2}" title="2-4 letters + 1-2 numbers (e.g., CQA1, HMHA2)">
+                            <small style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.25rem; display: block;">
+                                3-4 letters + number for easy reference
+                            </small>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="quickPriority">Priority</label>
+                            <select class="form-select" id="quickPriority">
+                                <option value="1">🔴 Urgent (1)</option>
+                                <option value="2">🟠 High (2)</option>
+                                <option value="3" selected>🟡 Normal (3)</option>
+                                <option value="4">🔵 Low (4)</option>
+                                <option value="5">⚪ Lowest (5)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="codingOptions">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label class="form-label" for="projectContext">Project Context</label>
+                                <select class="form-select" id="projectContext">
+                                    <option value="homeassistant" selected>🏠 HomeAssistant</option>
+                                    <option value="medical">⚕️ Medical/Health</option>
+                                    <option value="hansenemail">📧 HansenEmail</option>
+                                    <option value="general">🔧 General</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="permissionsMode">Permissions</label>
+                                <select class="form-select" id="permissionsMode">
+                                    <option value="skip" selected>🚀 Skip (Automated)</option>
+                                    <option value="ask">🛡️ Ask (Interactive)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="quickPrompt">Prompt</label>
+                        <textarea class="form-input form-textarea" id="quickPrompt" 
+                                placeholder="Enter your Claude prompt here..." required></textarea>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label" for="quickModel">Model</label>
+                            <select class="form-select" id="quickModel">
+                                <option value="standard" selected>Standard (Sonnet)</option>
+                                <option value="opus">Opus (Premium)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="quickAction">Action</label>
+                            <select class="form-select" id="quickAction">
+                                <option value="queue">Add to Queue</option>
+                                <option value="execute" selected>Execute Now</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="agentType">Agent Type</label>
+                            <select class="form-select" id="agentType">
+                                <option value="auto" selected>Auto-Select</option>
+                                <option value="coder">Coder</option>
+                                <option value="planner">Planner</option>
+                                <option value="researcher">Researcher</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            ⚡ Add to Coding Queue
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                            🔄 Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Overall Stats -->
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📊 Overall Stats</h3>
+                        <span class="card-icon">📈</span>
+                    </div>
+                    <div class="stat-grid">
+                        <div class="stat">
+                            <div class="stat-value" id="totalTasks">{{ stats.tasks_by_status.get('pending', 0) + stats.tasks_by_status.get('running', 0) + stats.tasks_by_status.get('completed', 0) }}</div>
+                            <div class="stat-label">Total Tasks</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="runningTasks">{{ stats.tasks_by_status.get('running', 0) }}</div>
+                            <div class="stat-label">Running</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="completedTasks">{{ stats.tasks_by_status.get('completed', 0) }}</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="tokensToday">{{ stats.daily_usage.get('tokens', 0) }}</div>
+                            <div class="stat-label">Tokens Today</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">⚡ Execution Status</h3>
+                        <span class="card-icon">🎯</span>
+                    </div>
+                    <div class="stat-grid">
+                        <div class="stat">
+                            <div class="stat-value" id="activeExecutions">{{ scheduler_status.active_executions }}</div>
+                            <div class="stat-label">Active Executions</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="completedToday">{{ stats.recent_executions.get('completed', 0) }}</div>
+                            <div class="stat-label">Completed (24h)</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="failedToday">{{ stats.recent_executions.get('failed', 0) }}</div>
+                            <div class="stat-label">Failed (24h)</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="costToday">${{ "%.4f"|format(stats.daily_usage.get('cost', 0)) }}</div>
+                            <div class="stat-label">Cost Today</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two Queue System -->
+            <div class="queue-section coding-queue">
+                <div class="queue-header">
+                    <div class="queue-title">
+                        <div class="queue-icon">💻</div>
+                        Coding Queue
+                    </div>
+                    <div class="queue-stats">
+                        <div class="queue-stat">
+                            <span class="status-pending">●</span>
+                            <span id="codingPending">{{ coding_stats.pending }}</span> Pending
+                        </div>
+                        <div class="queue-stat">
+                            <span class="status-running">●</span>
+                            <span id="codingRunning">{{ coding_stats.running }}</span> Running
+                        </div>
+                        <div class="queue-stat">
+                            <span class="status-completed">●</span>
+                            <span id="codingCompleted">{{ coding_stats.completed }}</span> Completed
+                        </div>
+                    </div>
+                </div>
+                <div class="task-list" id="codingTasksList">
+                    <div class="task-item">
+                        <div class="task-info">
+                            <div style="text-align: center; color: var(--text-secondary); padding: 1rem;">
+                                No coding tasks yet. Add your first coding task above!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="queue-section planning-queue">
+                <div class="queue-header">
+                    <div class="queue-title">
+                        <div class="queue-icon">🧠</div>
+                        Planning Queue
+                    </div>
+                    <div class="queue-stats">
+                        <div class="queue-stat">
+                            <span class="status-pending">●</span>
+                            <span id="planningPending">{{ planning_stats.pending }}</span> Pending
+                        </div>
+                        <div class="queue-stat">
+                            <span class="status-running">●</span>
+                            <span id="planningRunning">{{ planning_stats.running }}</span> Running
+                        </div>
+                        <div class="queue-stat">
+                            <span class="status-completed">●</span>
+                            <span id="planningCompleted">{{ planning_stats.completed }}</span> Completed
+                        </div>
+                    </div>
+                </div>
+                <div class="task-list" id="planningTasksList">
+                    <div class="task-item">
+                        <div class="task-info">
+                            <div style="text-align: center; color: var(--text-secondary); padding: 1rem;">
+                                No planning tasks yet. Research and planning tasks will appear here.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let selectedQueue = 'coding';
+
+        function selectQueue(queueType) {
+            selectedQueue = queueType;
+            document.getElementById('queueType').value = queueType;
+            
+            // Update UI
+            document.querySelectorAll('.queue-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            document.querySelector(`.queue-option.${queueType}`).classList.add('selected');
+            
+            // Update submit button
+            const submitBtn = document.getElementById('submitBtn');
+            const codingOptions = document.getElementById('codingOptions');
+            
+            if (queueType === 'coding') {
+                submitBtn.textContent = '⚡ Add to Coding Queue';
+                submitBtn.className = 'btn btn-coding';
+                codingOptions.style.display = 'block';
+            } else {
+                submitBtn.textContent = '🧠 Add to Planning Queue';
+                submitBtn.className = 'btn btn-planning';
+                codingOptions.style.display = 'none';
+            }
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertsContainer = document.getElementById('alerts');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            alertsContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Quick add form handler
+        document.getElementById('quickAddForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const prompt = document.getElementById('quickPrompt').value.trim();
+            const shortcode = document.getElementById('shortcode').value.trim().toUpperCase();
+            const priority = parseInt(document.getElementById('quickPriority').value);
+            const model = document.getElementById('quickModel').value;
+            const action = document.getElementById('quickAction').value;
+            const queueType = document.getElementById('queueType').value;
+            const agentType = document.getElementById('agentType').value;
+            
+            if (!prompt) {
+                showAlert('Please enter a prompt', 'error');
+                return;
+            }
+            
+            if (!shortcode || !shortcode.match(/^[A-Z]{2,4}[0-9]{1,2}$/)) {
+                showAlert('Please enter a valid shortcode (2-4 letters + 1-2 numbers, e.g., CQA1)', 'error');
+                return;
+            }
+            
+            const taskData = {
+                prompt: prompt,
+                shortcode: shortcode,
+                priority: priority,
+                model_type: model,
+                queue_type: queueType,
+                agent_type: agentType,
+                skip_permissions: true
+            };
+            
+            // Add coding-specific options
+            if (queueType === 'coding') {
+                taskData.project_context = document.getElementById('projectContext').value;
+                taskData.skip_permissions = document.getElementById('permissionsMode').value === 'skip';
+            } else {
+                // Planning queue is always in planning mode with skipped permissions
+                taskData.project_context = 'general';
+                taskData.skip_permissions = true;
+            }
+            
+            showAlert(`Creating ${queueType} task...`, 'success');
+            
+            try {
+                const response = await fetch('/api/quick-add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(taskData)
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    showAlert(`${queueType === 'coding' ? '💻' : '🧠'} Task ${shortcode} created successfully!`, 'success');
+                    
+                    if (action === 'execute') {
+                        // Auto-execute the task
+                        executeTask(result.task_id);
+                    }
+                    
+                    clearForm();
+                    loadDashboardData();
+                } else {
+                    showAlert(`Error: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showAlert(`Error creating task: ${error.message}`, 'error');
+            }
+        });
+
+        async function executeTask(taskId) {
+            try {
+                const response = await fetch(`/api/tasks/${taskId}/execute`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    showAlert('Task execution started', 'success');
+                } else {
+                    showAlert(`Execution error: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showAlert(`Execution error: ${error.message}`, 'error');
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('quickPrompt').value = '';
+            document.getElementById('shortcode').value = '';
+            document.getElementById('quickPriority').value = '3';
+            document.getElementById('quickModel').value = 'standard';
+            document.getElementById('quickAction').value = 'execute';
+            document.getElementById('projectContext').value = 'homeassistant';
+            document.getElementById('permissionsMode').value = 'skip';
+            document.getElementById('agentType').value = 'auto';
+        }
+
+        function generateShortcode() {
+            // Auto-generate shortcode based on prompt
+            // This is a placeholder - could be enhanced
+            const prompt = document.getElementById('quickPrompt').value.trim();
+            if (prompt) {
+                const words = prompt.split(' ').filter(w => w.length > 2);
+                let code = '';
+                for (let i = 0; i < Math.min(words.length, 2); i++) {
+                    code += words[i].substring(0, 2).toUpperCase();
+                }
+                code += '1';
+                document.getElementById('shortcode').value = code;
+            }
+        }
+
+        // Auto-generate shortcode when prompt changes
+        document.getElementById('quickPrompt').addEventListener('input', function() {
+            if (this.value.trim() && !document.getElementById('shortcode').value.trim()) {
+                setTimeout(() => generateShortcode(), 500);
+            }
+        });
+
+        // Load dashboard data
+        async function loadDashboardData() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Update stats - these are already templated in the HTML
+                    // but we can update them via API for real-time data
+                }
+            } catch (error) {
+                console.error('Failed to load dashboard data:', error);
+            }
+        }
+
+        // Initialize
+        selectQueue('coding');
+        loadDashboardData();
+        
+        // Auto-refresh every 30 seconds
+        setInterval(loadDashboardData, 30000);
+    </script>
+</body>
+</html>

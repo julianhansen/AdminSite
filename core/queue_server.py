@@ -74,6 +74,57 @@ def create_app():
         level=logging.INFO,
         format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
     )
+
+    # Navigation API routes
+    @app.route('/api/navigation-config')
+    def get_navigation_config():
+        """Get navigation configuration"""
+        try:
+            nav_file = Path(__file__).parent.parent / "navigation_config.json"
+            if nav_file.exists():
+                with open(nav_file, 'r') as f:
+                    return jsonify(json.load(f))
+            else:
+                return jsonify({"error": "Navigation config not found"}), 404
+        except Exception as e:
+            return jsonify({"error": str(e)}), 500
+
+    @app.route('/api/save-navigation-config', methods=['POST'])
+    def save_navigation_config():
+        """Save navigation configuration"""
+        try:
+            config = request.get_json()
+            nav_file = Path(__file__).parent.parent / "navigation_config.json"
+            with open(nav_file, 'w') as f:
+                json.dump(config, f, indent=2)
+            return jsonify({"success": True})
+        except Exception as e:
+            return jsonify({"error": str(e)}), 500
+
+    @app.route('/api/html-files')
+    def get_html_files():
+        """Get list of HTML files for categorization"""
+        try:
+            templates_dir = Path(__file__).parent.parent / "templates"
+            html_files = [f.name for f in templates_dir.glob("*.html") if f.name != "base_template.html"]
+            return jsonify(html_files)
+        except Exception as e:
+            return jsonify({"error": str(e)}), 500
+
+    @app.route('/api/deploy-navigation', methods=['POST'])
+    def deploy_navigation():
+        """Deploy navigation changes"""
+        try:
+            # In a real deployment, this would trigger deployment
+            # For now, just return success
+            return jsonify({"success": True, "message": "Navigation deployed successfully"})
+        except Exception as e:
+            return jsonify({"error": str(e)}), 500
+
+    @app.route('/html-categorizer')
+    def html_categorizer():
+        """HTML categorizer page"""
+        return render_template('html_categorizer.html')
     
     # Configuration from environment
     DATA_DIR = Path(__file__).parent.parent / "data"

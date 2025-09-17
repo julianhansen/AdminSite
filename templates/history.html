@@ -1,7 +1,8 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>ClaudeQueue - Execution History</title>
+{% extends "base_template.html" %}
+
+{% block title %}ClaudeQueue - Execution History{% endblock %}
+
+{% block styles %}
     <style>
         body { font-family: Arial; background: #1a1a1a; color: white; padding: 20px; }
         .execution { background: #333; padding: 15px; margin: 10px 0; border-radius: 8px; }
@@ -14,8 +15,9 @@
         .output { background: #222; padding: 10px; margin: 10px 0; border-radius: 4px; white-space: pre-wrap; max-height: 400px; overflow-y: auto; }
         .meta { font-size: 0.9em; color: #ccc; margin-bottom: 10px; }
     </style>
-</head>
-<body>
+{% endblock %}
+
+{% block content %}
     <div class="header">
         <h1>ClaudeQueue - Execution History</h1>
         <p><a href="/">← Back to Dashboard</a></p>
@@ -108,5 +110,4 @@
             }
         }
     </script>
-</body>
-</html>
+{% endblock %}

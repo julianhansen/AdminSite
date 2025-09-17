@@ -1,9 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ClaudeQueue Intelligence Dashboard</title>
+{% extends "base_template.html" %}
+
+{% block title %}ClaudeQueue Intelligence Dashboard{% endblock %}
+
+{% block styles %}
     <style>
         :root {
             --primary-color: #2563eb;
@@ -163,8 +162,9 @@
             color: var(--primary-color);
         }
     </style>
-</head>
-<body>
+{% endblock %}
+
+{% block content %}
     <div class="container">
         <div class="nav">
             <a href="/">Dashboard</a>
@@ -270,5 +270,4 @@
             window.location.reload();
         }, 30000);
     </script>
-</body>
-</html>
+{% endblock %}

@@ -17883,3 +17883,46 @@
 2025-09-17 12:10:20,664 - claudequeue.health - INFO - Health check completed - Status: warning
 2025-09-17 12:10:20,664 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
 2025-09-17 12:10:20,664 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 12:10:51,609 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 12:10:51,609 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
+2025-09-17 12:10:51,609 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 12:10:57,809 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 12:10:57,809 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
+2025-09-17 12:10:57,809 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 12:11:28,786 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 12:11:28,786 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
+2025-09-17 12:11:28,786 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 12:11:34,946 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 12:11:34,946 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
+2025-09-17 12:11:34,946 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 12:12:05,964 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 12:12:05,964 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
+2025-09-17 12:12:05,964 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 12:12:12,135 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 12:12:12,135 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
+2025-09-17 12:12:12,135 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 12:12:43,128 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 12:12:43,128 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
+2025-09-17 12:12:43,128 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 12:12:49,293 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 12:12:49,293 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
+2025-09-17 12:12:49,293 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 12:13:20,250 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 12:13:20,250 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
+2025-09-17 12:13:20,250 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 12:13:26,444 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 12:13:26,445 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
+2025-09-17 12:13:26,445 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 12:13:57,384 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 12:13:57,384 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
+2025-09-17 12:13:57,384 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 12:14:03,611 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 12:14:03,611 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
+2025-09-17 12:14:03,611 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 12:14:34,577 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 12:14:34,578 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
+2025-09-17 12:14:34,578 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 12:14:40,778 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 12:14:40,778 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
+2025-09-17 12:14:40,778 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 12:14:56,148 - claudequeue.health - INFO - Health monitoring loop started

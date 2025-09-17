@@ -2,7 +2,11 @@
   "permissions": {
     "allow": [
       "Read(//c/Users/julia/.claude/agents/shared/**)",
-      "mcp__context__resolve-library-id"
+      "mcp__context__resolve-library-id",
+      "Bash(git commit:*)",
+      "Bash(git checkout:*)",
+      "Read(//c/Users/julia/OneDrive/Julian/PycharmProjects/HansenHealth/**)",
+      "Bash(git add:*)"
     ],
     "deny": [],
     "ask": []

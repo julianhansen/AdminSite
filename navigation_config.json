@@ -1,0 +1,18 @@
+{
+  "headers": {
+    "1": {"name": "Queue", "icon": "📋", "order": 1},
+    "2": {"name": "Analytics", "icon": "📊", "order": 2},
+    "3": {"name": "History", "icon": "📜", "order": 3},
+    "4": {"name": "Monitor", "icon": "📈", "order": 4},
+    "5": {"name": "Admin", "icon": "⚙️", "order": 5}
+  },
+  "pages": {
+    "dashboard.html": {"category": "Queue", "name": "Task Dashboard", "order": 1},
+    "todos.html": {"category": "Queue", "name": "Todo Management", "order": 2},
+    "intelligence.html": {"category": "Analytics", "name": "Task Intelligence", "order": 1},
+    "task_summary.html": {"category": "Analytics", "name": "Task Summaries", "order": 2},
+    "history.html": {"category": "History", "name": "Task History", "order": 1},
+    "health_dashboard.html": {"category": "Monitor", "name": "System Health", "order": 1},
+    "html_categorizer.html": {"category": "Admin", "name": "Navigation Manager", "order": 1}
+  }
+}

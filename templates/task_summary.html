@@ -1,9 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ClaudeQueue Task Summary</title>
+{% extends "base_template.html" %}
+
+{% block title %}ClaudeQueue Task Summary{% endblock %}
+
+{% block styles %}
     <style>
         * {
             margin: 0;
@@ -233,8 +232,9 @@
             }
         }
     </style>
-</head>
-<body>
+{% endblock %}
+
+{% block content %}
     <div class="header">
         <h1>🚀 ClaudeQueue Task Summary</h1>
         <p>Analysis results with links to full Claude outputs</p>
@@ -367,5 +367,4 @@
         // Initialize stats on page load
         window.onload = updateStats;
     </script>
-</body>
-</html>
+{% endblock %}

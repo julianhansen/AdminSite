@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ClaudeQueue System{% endblock %}</title>
+
+    <!-- Dark Mode Only Styling -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Dark Mode Colors */
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --accent-blue: #3498db;
+            --accent-green: #27ae60;
+            --accent-red: #e74c3c;
+            --accent-orange: #e67e22;
+            --border-color: #404040;
+            --hover-bg: #333333;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Mobile-First Unified Header */
+        .unified-header {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-bottom: 2px solid var(--accent-blue);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Mobile-First: Primary ClaudeQueue Navigation */
+        .primary-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 10px;
+            background: rgba(0,0,0,0.3);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .primary-nav-item {
+            position: relative;
+            min-width: 44px; /* Touch target minimum */
+            text-align: center;
+        }
+
+        .primary-nav-button {
+            background: none;
+            border: 2px solid transparent;
+            color: var(--text-primary);
+            padding: 8px 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            transition: all 0.2s;
+            border-radius: 6px;
+            min-height: 44px;
+            min-width: 44px;
+            justify-content: center;
+            position: relative;
+        }
+
+        .primary-nav-button:hover {
+            background: var(--hover-bg);
+            transform: scale(1.05);
+            border-color: var(--accent-blue);
+        }
+
+        .primary-nav-button:focus {
+            background: var(--hover-bg);
+            border-color: var(--accent-blue);
+            outline: 2px solid var(--accent-blue);
+            outline-offset: 2px;
+        }
+
+        /* Primary Navigation Icon */
+        .primary-icon {
+            font-size: 1.2rem;
+            display: block;
+        }
+
+        .primary-label {
+            font-size: 0.7rem;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        /* Dropdown Menu */
+        .primary-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            min-width: 200px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            z-index: 1001;
+            display: none;
+            margin-top: 5px;
+        }
+
+        .primary-dropdown[aria-hidden="false"] {
+            display: block;
+        }
+
+        .primary-dropdown-item {
+            display: block;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            text-decoration: none;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.2s;
+            font-size: 0.9rem;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
+
+        .primary-dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .primary-dropdown-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .primary-dropdown-item:focus {
+            background: var(--hover-bg);
+            outline: 2px solid var(--accent-blue);
+        }
+
+        /* User Selector */
+        .user-selector {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            min-height: 32px;
+        }
+
+        .user-selector:focus {
+            outline: 2px solid var(--accent-blue);
+        }
+
+        /* Desktop Navigation (Hidden on Mobile) */
+        .nav-bar {
+            display: none;
+            background: var(--bg-secondary);
+            padding: 12px 20px;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        @media (min-width: 1024px) {
+            .primary-nav {
+                display: none;
+            }
+
+            .nav-bar {
+                display: flex;
+            }
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background: var(--bg-primary);
+        }
+
+        /* Responsive Typography */
+        h1, h2, h3, h4, h5, h6 {
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        /* Form Elements */
+        input, select, textarea, button {
+            font-family: inherit;
+            font-size: 16px; /* Prevent mobile zoom */
+        }
+
+        /* Links */
+        a {
+            color: var(--accent-blue);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Focus management */
+        *:focus {
+            outline: 2px solid var(--accent-blue);
+            outline-offset: 2px;
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            :root {
+                --text-primary: #ffffff;
+                --bg-primary: #000000;
+                --border-color: #ffffff;
+                --accent-blue: #00ffff;
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+
+    {% block styles %}{% endblock %}
+</head>
+<body>
+    <header class="unified-header" role="banner">
+        <!-- Mobile-First Primary Navigation -->
+        <nav class="primary-nav" role="navigation" aria-label="Main navigation">
+            <div class="primary-nav-item">
+                <button class="primary-nav-button" onclick="togglePrimaryDropdown(this, 'queue-dropdown')" aria-haspopup="true" aria-expanded="false">
+                    <span class="primary-icon">📋</span>
+                    <span class="primary-label">Queue</span>
+                </button>
+                <div class="primary-dropdown" id="queue-dropdown" aria-hidden="true" role="menu">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <div class="primary-nav-item">
+                <button class="primary-nav-button" onclick="togglePrimaryDropdown(this, 'analytics-dropdown')" aria-haspopup="true" aria-expanded="false">
+                    <span class="primary-icon">📊</span>
+                    <span class="primary-label">Analytics</span>
+                </button>
+                <div class="primary-dropdown" id="analytics-dropdown" aria-hidden="true" role="menu">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <div class="primary-nav-item">
+                <button class="primary-nav-button" onclick="togglePrimaryDropdown(this, 'history-dropdown')" aria-haspopup="true" aria-expanded="false">
+                    <span class="primary-icon">📜</span>
+                    <span class="primary-label">History</span>
+                </button>
+                <div class="primary-dropdown" id="history-dropdown" aria-hidden="true" role="menu">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <div class="primary-nav-item">
+                <button class="primary-nav-button" onclick="togglePrimaryDropdown(this, 'monitor-dropdown')" aria-haspopup="true" aria-expanded="false">
+                    <span class="primary-icon">📈</span>
+                    <span class="primary-label">Monitor</span>
+                </button>
+                <div class="primary-dropdown" id="monitor-dropdown" aria-hidden="true" role="menu">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <div class="primary-nav-item">
+                <button class="primary-nav-button" onclick="togglePrimaryDropdown(this, 'admin-dropdown')" aria-haspopup="true" aria-expanded="false">
+                    <span class="primary-icon">⚙️</span>
+                    <span class="primary-label">Admin</span>
+                </button>
+                <div class="primary-dropdown" id="admin-dropdown" aria-hidden="true" role="menu">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+        </nav>
+
+        <!-- Desktop Navigation (Hidden on Mobile) -->
+        <nav class="nav-bar" role="navigation" aria-label="Desktop navigation">
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <h1 style="margin: 0; font-size: 1.2rem;">ClaudeQueue</h1>
+                <div id="desktop-nav-links">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <select class="user-selector" id="user-selector" aria-label="Select user">
+                <option value="Julian">Julian</option>
+                <option value="Christina">Christina</option>
+                <option value="Antonia">Antonia</option>
+                <option value="Georgina">Georgina</option>
+            </select>
+        </nav>
+    </header>
+
+    <main class="main-content" role="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Navigation JavaScript -->
+    <script>
+        // Navigation state management
+        let currentOpenDropdown = null;
+
+        // Load navigation configuration
+        async function loadNavigation() {
+            try {
+                const response = await fetch('/api/navigation-config');
+                if (!response.ok) {
+                    console.warn('Navigation config not found, using defaults');
+                    return;
+                }
+                const config = await response.json();
+                updateNavigation(config);
+            } catch (error) {
+                console.warn('Failed to load navigation config:', error);
+            }
+        }
+
+        // Update navigation with configuration
+        function updateNavigation(config) {
+            if (!config.headers || !config.pages) return;
+
+            // Update each dropdown
+            Object.keys(config.headers).forEach(categoryKey => {
+                const category = config.headers[categoryKey];
+                const dropdownId = getCategoryDropdownId(category.name);
+                const dropdown = document.getElementById(dropdownId);
+
+                if (dropdown) {
+                    // Get pages for this category
+                    const categoryPages = Object.entries(config.pages)
+                        .filter(([_, pageData]) => pageData.category === category.name)
+                        .sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
+
+                    // Build dropdown HTML
+                    dropdown.innerHTML = categoryPages.map(([filename, pageData]) => {
+                        const url = getPageUrl(filename);
+                        return `<a href="${url}" class="primary-dropdown-item" role="menuitem">${pageData.name || filename}</a>`;
+                    }).join('');
+                }
+            });
+        }
+
+        // Get dropdown ID from category name
+        function getCategoryDropdownId(categoryName) {
+            const mapping = {
+                'Queue': 'queue-dropdown',
+                'Analytics': 'analytics-dropdown',
+                'History': 'history-dropdown',
+                'Monitor': 'monitor-dropdown',
+                'Admin': 'admin-dropdown'
+            };
+            return mapping[categoryName] || 'queue-dropdown';
+        }
+
+        // Convert filename to URL
+        function getPageUrl(filename) {
+            return '/' + filename.replace('.html', '').replace(/_/g, '-');
+        }
+
+        // Toggle dropdown visibility
+        function togglePrimaryDropdown(button, dropdownId) {
+            const dropdown = document.getElementById(dropdownId);
+            if (!dropdown) return;
+
+            // Close other dropdowns first
+            if (currentOpenDropdown && currentOpenDropdown !== dropdown) {
+                const focusedItem = currentOpenDropdown.querySelector(':focus');
+                if (focusedItem) focusedItem.blur();
+                currentOpenDropdown.setAttribute('aria-hidden', 'true');
+                currentOpenDropdown.parentElement.querySelector('button').setAttribute('aria-expanded', 'false');
+            }
+
+            // Toggle current dropdown
+            const isHidden = dropdown.getAttribute('aria-hidden') === 'true';
+            if (isHidden) {
+                dropdown.setAttribute('aria-hidden', 'false');
+                button.setAttribute('aria-expanded', 'true');
+                currentOpenDropdown = dropdown;
+            } else {
+                const focusedItem = dropdown.querySelector(':focus');
+                if (focusedItem) focusedItem.blur();
+                dropdown.setAttribute('aria-hidden', 'true');
+                button.setAttribute('aria-expanded', 'false');
+                currentOpenDropdown = null;
+            }
+        }
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.primary-nav-item')) {
+                if (currentOpenDropdown) {
+                    const focusedItem = currentOpenDropdown.querySelector(':focus');
+                    if (focusedItem) focusedItem.blur();
+                    currentOpenDropdown.setAttribute('aria-hidden', 'true');
+                    currentOpenDropdown.parentElement.querySelector('button').setAttribute('aria-expanded', 'false');
+                    currentOpenDropdown = null;
+                }
+            }
+        });
+
+        // Handle escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && currentOpenDropdown) {
+                const focusedItem = currentOpenDropdown.querySelector(':focus');
+                if (focusedItem) focusedItem.blur();
+                currentOpenDropdown.setAttribute('aria-hidden', 'true');
+                currentOpenDropdown.parentElement.querySelector('button').setAttribute('aria-expanded', 'false');
+                currentOpenDropdown = null;
+            }
+        });
+
+        // Load navigation on page load
+        document.addEventListener('DOMContentLoaded', loadNavigation);
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

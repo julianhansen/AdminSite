@@ -1,9 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ClaudeQueue - Two-Queue Task Automation</title>
+{% extends "base_template.html" %}
+
+{% block title %}ClaudeQueue - Two-Queue Task Automation{% endblock %}
+
+{% block styles %}
     <style>
         :root {
             --primary-color: #2563eb;
@@ -505,8 +504,9 @@
             }
         }
     </style>
-</head>
-<body>
+{% endblock %}
+
+{% block content %}
     <header class="header">
         <div class="container">
             <div class="header-content">
@@ -955,5 +955,4 @@
         // Auto-refresh every 30 seconds
         setInterval(loadDashboardData, 30000);
     </script>
-</body>
-</html>
+{% endblock %}

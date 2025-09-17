@@ -17926,3 +17926,205 @@
 2025-09-17 12:14:40,778 - claudequeue.health - WARNING - system_resources: Failed to check system resources: argument 1 (impossible<bad format char>)
 2025-09-17 12:14:40,778 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
 2025-09-17 12:14:56,148 - claudequeue.health - INFO - Health monitoring loop started
+2025-09-17 13:32:46,907 - claudequeue.health - INFO - Health monitoring loop started
+2025-09-17 13:33:18,043 - claudequeue.health - INFO - Health monitoring loop started
+2025-09-17 13:33:23,647 - claudequeue.health - INFO - Health monitoring loop started
+2025-09-17 13:33:58,164 - claudequeue.health - INFO - Health monitoring loop started
+2025-09-17 13:34:02,262 - claudequeue.health - INFO - Health check completed - Status: offline
+2025-09-17 13:58:37,752 - claudequeue.health - INFO - Health monitoring loop started
+2025-09-17 13:58:41,859 - claudequeue.health - INFO - Health check completed - Status: offline
+2025-09-17 13:59:29,446 - claudequeue.health - INFO - Health monitoring loop started
+2025-09-17 13:59:33,553 - claudequeue.health - INFO - Health check completed - Status: offline
+2025-09-17 14:01:16,197 - claudequeue.health - INFO - Health monitoring loop started
+2025-09-17 14:01:20,288 - claudequeue.health - INFO - Health check completed - Status: offline
+2025-09-17 14:01:34,743 - claudequeue.health - INFO - Health monitoring loop started
+2025-09-17 14:01:38,841 - claudequeue.health - INFO - Health check completed - Status: offline
+2025-09-17 14:01:52,591 - claudequeue.health - INFO - Health monitoring loop started
+2025-09-17 14:01:56,707 - claudequeue.health - INFO - Health check completed - Status: offline
+2025-09-17 14:02:22,504 - claudequeue.health - INFO - Health monitoring loop started
+2025-09-17 14:02:26,589 - claudequeue.health - INFO - Health check completed - Status: offline
+2025-09-17 14:06:25,376 - claudequeue.health - INFO - Health monitoring loop started
+2025-09-17 14:06:25,863 - claudequeue.health - INFO - Health monitoring loop started
+2025-09-17 14:06:32,575 - claudequeue.health - INFO - Health status changed from offline to warning
+2025-09-17 14:06:32,576 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:06:32,576 - claudequeue.health - WARNING - memory_usage: Memory usage at 88.7%
+2025-09-17 14:06:32,576 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:06:32,576 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:06:33,026 - claudequeue.health - INFO - Health status changed from offline to warning
+2025-09-17 14:06:33,026 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:06:33,026 - claudequeue.health - WARNING - memory_usage: Memory usage at 88.7%
+2025-09-17 14:06:33,026 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:06:33,026 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:07:09,725 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:07:09,725 - claudequeue.health - WARNING - memory_usage: Memory usage at 86.1%
+2025-09-17 14:07:09,725 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:07:09,725 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:07:10,162 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:07:10,162 - claudequeue.health - WARNING - memory_usage: Memory usage at 86.1%
+2025-09-17 14:07:10,163 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:07:10,163 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:07:46,845 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:07:46,845 - claudequeue.health - WARNING - memory_usage: Memory usage at 85.6%
+2025-09-17 14:07:46,845 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:07:46,845 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:07:47,281 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:07:47,281 - claudequeue.health - WARNING - memory_usage: Memory usage at 85.3%
+2025-09-17 14:07:47,282 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:07:47,282 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:08:24,021 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:08:24,021 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:08:24,021 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:08:24,440 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:08:24,441 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:08:24,441 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:09:01,176 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:09:01,176 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:09:01,176 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:09:01,578 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:09:01,578 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:09:01,579 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:09:38,345 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:09:38,345 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:09:38,345 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:09:38,735 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:09:38,735 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:09:38,735 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:10:15,497 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:10:15,497 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:10:15,497 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:10:15,869 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:10:15,869 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:10:15,870 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:10:52,616 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:10:52,616 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:10:52,616 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:10:53,022 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:10:53,022 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:10:53,022 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:11:29,783 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:11:29,783 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:11:29,783 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:11:30,143 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:11:30,143 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:11:30,143 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:12:06,939 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:12:06,939 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:12:06,939 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:12:07,276 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:12:07,276 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:12:07,276 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:12:44,056 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:12:44,056 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:12:44,056 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:12:44,424 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:12:44,424 - claudequeue.health - WARNING - memory_usage: Memory usage at 85.1%
+2025-09-17 14:12:44,425 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:12:44,425 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:13:21,217 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:13:21,217 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:13:21,217 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:13:21,594 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:13:21,595 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:13:21,595 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:13:58,367 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:13:58,367 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:13:58,367 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:13:58,719 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:13:58,719 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:13:58,719 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:14:35,564 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:14:35,564 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:14:35,564 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:14:35,890 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:14:35,890 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:14:35,890 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:15:12,759 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:15:12,759 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:15:12,759 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:15:13,039 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:15:13,039 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:15:13,039 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:15:49,926 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:15:49,926 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:15:49,926 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:15:50,189 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:15:50,189 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:15:50,189 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:16:27,089 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:16:27,089 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:16:27,089 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:16:27,334 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:16:27,334 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:16:27,334 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:17:04,247 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:17:04,247 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:17:04,247 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:17:04,496 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:17:04,496 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:17:04,496 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:17:41,409 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:17:41,409 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:17:41,409 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:17:41,674 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:17:41,674 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:17:41,674 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:18:18,573 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:18:18,573 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:18:18,573 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:18:18,806 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:18:18,806 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:18:18,807 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:18:55,708 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:18:55,708 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:18:55,708 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:18:55,974 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:18:55,974 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:18:55,974 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:19:32,875 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:19:32,875 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:19:32,875 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:19:33,125 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:19:33,125 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:19:33,125 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:20:10,039 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:20:10,039 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:20:10,039 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:20:10,273 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:20:10,274 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:20:10,274 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:20:47,218 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:20:47,219 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:20:47,219 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:20:47,449 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:20:47,449 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:20:47,449 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:21:24,407 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:21:24,407 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:21:24,407 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:21:24,563 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:21:24,563 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:21:24,563 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:22:01,582 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:22:01,582 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:22:01,582 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:22:01,736 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:22:01,736 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:22:01,737 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:22:38,704 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:22:38,704 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:22:38,704 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:22:38,906 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:22:38,906 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:22:38,906 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:23:15,886 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:23:15,886 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:23:15,886 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:23:16,039 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:23:16,039 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:23:16,039 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:23:53,046 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:23:53,046 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:23:53,046 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%
+2025-09-17 14:23:53,173 - claudequeue.health - INFO - Health check completed - Status: warning
+2025-09-17 14:23:53,173 - claudequeue.health - WARNING - disk_usage: Disk usage at 91.2%
+2025-09-17 14:23:53,173 - claudequeue.health - WARNING - task_failure_rate: Elevated task failure rate: 15.0%

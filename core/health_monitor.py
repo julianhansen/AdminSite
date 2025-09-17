@@ -124,7 +124,7 @@ class FocusPreservingHealthMonitor:
         if not health_logger.handlers:
             health_logger.addHandler(file_handler)
     
-    def create_system_tray_icon(self, status: str = HealthStatus.HEALTHY) -> Image.Image:
+    def create_system_tray_icon(self, status: str = HealthStatus.HEALTHY):
         """Create system tray icon based on health status"""
         width = height = 64
         image = Image.new('RGBA', (width, height), (255, 255, 255, 0))

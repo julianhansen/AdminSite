@@ -6,7 +6,16 @@
       "Bash(git commit:*)",
       "Bash(git checkout:*)",
       "Read(//c/Users/julia/OneDrive/Julian/PycharmProjects/HansenHealth/**)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "mcp__filesystem__read_text_file",
+      "Bash(python:*)",
+      "mcp__filesystem__edit_file",
+      "Bash(timeout:*)",
+      "mcp__filesystem__write_file",
+      "mcp__playwright-enhanced__playwright_navigate",
+      "Bash(curl:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)"
     ],
     "deny": [],
     "ask": []

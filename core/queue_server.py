@@ -82,7 +82,7 @@ def create_app():
         try:
             nav_file = Path(__file__).parent.parent / "navigation_config.json"
             if nav_file.exists():
-                with open(nav_file, 'r') as f:
+                with open(nav_file, 'r', encoding='utf-8') as f:
                     return jsonify(json.load(f))
             else:
                 return jsonify({"error": "Navigation config not found"}), 404
@@ -95,8 +95,8 @@ def create_app():
         try:
             config = request.get_json()
             nav_file = Path(__file__).parent.parent / "navigation_config.json"
-            with open(nav_file, 'w') as f:
-                json.dump(config, f, indent=2)
+            with open(nav_file, 'w', encoding='utf-8') as f:
+                json.dump(config, f, indent=2, ensure_ascii=False)
             return jsonify({"success": True})
         except Exception as e:
             return jsonify({"error": str(e)}), 500
@@ -518,10 +518,7 @@ Please respond in context of our previous conversation."""
         except Exception as e:
             return jsonify({'success': False, 'error': str(e)}), 500
 
-    @app.route('/html-categorizer')
-    def html_categorizer():
-        """HTML Navigation Categorizer"""
-        return render_template('html_categorizer.html')
+
 
     @app.route('/claudequeue-summary')
     def claudequeue_summary():
@@ -701,6 +698,60 @@ Please respond in context of our previous conversation."""
         except Exception as e:
             logger.error(f"Error fetching ClaudeQueue task summary: {e}")
             return jsonify([])
+
+    @app.route('/api/execute-queue', methods=['POST'])
+    def api_execute_queue():
+        """Launch Worker Claude to process pending tasks"""
+        try:
+            import subprocess
+            import os
+
+            # Count pending tasks
+            pending_dir = Path("C:/Users/julia/ClaudeQueue/pending")
+            pending_count = len(list(pending_dir.glob("*.txt"))) if pending_dir.exists() else 0
+
+            if pending_count == 0:
+                return jsonify({
+                    'success': False,
+                    'error': 'No pending tasks to process',
+                    'pending_count': 0
+                })
+
+            # Path to PowerShell script
+            script_path = Path("C:/Users/julia/OneDrive/Julian/PycharmProjects/HomeAssistant/launch_worker_claude.ps1")
+
+            if not script_path.exists():
+                return jsonify({
+                    'success': False,
+                    'error': f'PowerShell script not found at {script_path}',
+                    'pending_count': pending_count
+                })
+
+            # Launch Worker Claude via PowerShell script
+            try:
+                subprocess.Popen([
+                    "powershell.exe",
+                    "-ExecutionPolicy", "Bypass",
+                    "-File", str(script_path)
+                ], creationflags=subprocess.CREATE_NEW_CONSOLE)
+
+                return jsonify({
+                    'success': True,
+                    'message': f'Worker Claude launched! Processing {pending_count} pending task(s)',
+                    'pending_count': pending_count,
+                    'action': 'Worker Claude started in new window'
+                })
+
+            except Exception as launch_error:
+                return jsonify({
+                    'success': False,
+                    'error': f'Failed to launch Worker Claude: {str(launch_error)}',
+                    'pending_count': pending_count
+                })
+
+        except Exception as e:
+            logger.error(f"Execute queue error: {e}")
+            return jsonify({'success': False, 'error': str(e)}), 500
 
     # WebSocket events
     @socketio.on('connect')

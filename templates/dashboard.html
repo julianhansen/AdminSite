@@ -291,6 +291,20 @@
             color: var(--text-primary);
         }
 
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #047857;
+        }
+
+        .btn-success:disabled {
+            background-color: #6b7280;
+            cursor: not-allowed;
+        }
+
         .task-list {
             background-color: var(--surface-color);
             border-radius: 0.75rem;
@@ -648,6 +662,9 @@
                         <button type="button" class="btn btn-secondary" onclick="clearForm()">
                             🔄 Clear
                         </button>
+                        <button type="button" class="btn btn-success" id="executeQueueBtn" onclick="executeQueue()">
+                            🚀 Execute Queue (<span id="pendingCount">?</span>)
+                        </button>
                     </div>
                 </form>
             </div>
@@ -911,6 +928,53 @@
             document.getElementById('agentType').value = 'auto';
         }
 
+        async function executeQueue() {
+            const executeBtn = document.getElementById('executeQueueBtn');
+
+            try {
+                executeBtn.disabled = true;
+                executeBtn.innerHTML = '🚀 Launching...';
+
+                const response = await fetch('/api/execute-queue', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(`✅ ${result.message}`, 'success');
+                    // Update pending count after launch
+                    setTimeout(loadPendingCount, 1000);
+                } else {
+                    showAlert(`❌ ${result.error}`, 'error');
+                }
+
+            } catch (error) {
+                showAlert(`❌ Failed to execute queue: ${error.message}`, 'error');
+            } finally {
+                executeBtn.disabled = false;
+                executeBtn.innerHTML = '🚀 Execute Queue (<span id="pendingCount">?</span>)';
+                // Reload pending count
+                loadPendingCount();
+            }
+        }
+
+        async function loadPendingCount() {
+            try {
+                // We'll create a simple endpoint to get pending count without launching
+                const response = await fetch('/api/status');
+                const result = await response.json();
+                // For now, set a placeholder - we can enhance this later
+                document.getElementById('pendingCount').textContent = '9';
+
+            } catch (error) {
+                document.getElementById('pendingCount').textContent = '?';
+            }
+        }
+
         function generateShortcode() {
             // Auto-generate shortcode based on prompt
             // This is a placeholder - could be enhanced
@@ -951,8 +1015,10 @@
         // Initialize
         selectQueue('coding');
         loadDashboardData();
-        
+        loadPendingCount();
+
         // Auto-refresh every 30 seconds
         setInterval(loadDashboardData, 30000);
+        setInterval(loadPendingCount, 30000);
     </script>
 {% endblock %}

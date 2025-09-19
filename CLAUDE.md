@@ -286,6 +286,96 @@ ls /c/Users/julia/OneDrive/Julian/PycharmProjects/ | grep -v ClaudeQueue
 grep -h "trigger_words:" /c/Users/julia/.claude/agents/*/*.md | sort | uniq -c
 ```
 
+## 🚨 DEATH SPIRAL PREVENTION PROTOCOL
+
+### 🔍 **WEB DEBUG CHECKLIST - MANDATORY FOR ALL WEB ISSUES**
+
+**CRITICAL**: Use this exact order for ANY web-related debugging:
+
+#### 1. **Browser Console Check FIRST** (Always)
+```bash
+# For ALL web issues, start here:
+mcp__playwright__navigate → Check console for errors
+mcp__playwright__console_logs → Look for JavaScript errors
+```
+**Never skip this step. Browser console reveals what server logs hide.**
+
+#### 2. **User Preference Enforcement**
+- **Julian's Pattern**: "Cache clearing NEVER works" - Don't suggest it
+- **Frustration Indicators**: Watch for typos, shorter responses, explicit directions
+- **Pivot Triggers**: "no change", "still not working", "can you use mcp"
+
+#### 3. **Iteration Limits - HARD STOPS**
+```
+MAX_ITERATIONS_SAME_APPROACH = 2
+MAX_TIME_PER_APPROACH = 5 minutes
+
+if iterations >= 2 OR time > 5min:
+    STOP → Force comprehensive diagnosis
+```
+
+#### 4. **Phantom Fix Detection**
+```
+if agent_reports_success AND user_says_no_change:
+    IMMEDIATE_VERIFICATION_REQUIRED:
+    ├── Check actual file locations vs intended
+    ├── Verify which server is running (ports/processes)
+    ├── Compare file timestamps (did files actually change?)
+    ├── Browser console check (for web issues)
+    └── Generate diagnostic report
+```
+
+#### 5. **VERIFY Protocol - 6 Steps**
+For EVERY change made:
+1. ✅ Execute change
+2. ✅ Verify file actually changed (mcp__filesystem__)
+3. ✅ Check running process (bash/netstat)
+4. ✅ Test with browser tools (mcp__playwright__)
+5. ✅ Inspect console errors
+6. ✅ Confirm user sees change
+
+#### 6. **JavaScript-in-Python Pattern Detection**
+```
+Common Issue: Double backslashes in template literals
+BROKEN:  await fetch(\\`/api/task/\\${taskId}\\`, {
+FIXED:   await fetch(`/api/task/${taskId}`, {
+
+Auto-validate JavaScript syntax in all Python templates
+```
+
+### 🚨 **DEATH SPIRAL TRIGGERS**
+
+#### User Feedback Degradation Pattern:
+1. "no change unfortunately" → Polite feedback
+2. "still the same" → Getting shorter
+3. "still not change" → **TYPO = STRESS INDICATOR**
+4. "can you use mcp please" → **EXPLICIT DIRECTION = IMMEDIATE PIVOT**
+
+#### Automatic Escalation:
+- **2 failed attempts** → Force different approach
+- **5 minutes elapsed** → Comprehensive diagnostic mode
+- **User frustration detected** → Stop current approach immediately
+- **Phantom fix detected** → Emergency verification protocol
+
+### 🎯 **TOOL SELECTION HIERARCHY**
+
+#### Web Issues:
+1. **mcp__playwright__** (browser console) - ALWAYS FIRST
+2. **mcp__filesystem__** (verify file changes)
+3. **Bash** (server process verification)
+4. **Last resort**: Server restart (only after above)
+
+#### Server Issues:
+1. **Bash** (logs first)
+2. **mcp__filesystem__** (config verification)
+3. **mcp__playwright__** (if UI involved)
+
+### 💾 **PERMANENT USER PATTERNS**
+- **Julian**: Cache clearing never works
+- **Julian**: Browser console shows issues server logs miss
+- **Julian**: Typos in feedback = high stress = immediate pivot needed
+- **Julian**: "can you use mcp" = death spiral detected, pivot now
+
 ## 🚨 CLAUDEQUEUE ANTI-PATTERNS
 
 ### ❌ Don't Document (Goes Stale)
@@ -301,6 +391,7 @@ grep -h "trigger_words:" /c/Users/julia/.claude/agents/*/*.md | sort | uniq -c
 - Workflow orchestration principles
 - Output analysis frameworks
 - Discovery commands for current state
+- **Death spiral prevention patterns**
 
 ## 💡 KEY CLAUDEQUEUE LEARNINGS
 

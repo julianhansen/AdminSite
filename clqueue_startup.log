@@ -1,0 +1,135 @@
+INFO:core.health_monitor:FocusPreservingHealthMonitor initialized
+INFO:core.health_monitor:System tray available: False
+INFO:core.health_monitor:Focus-preserving health monitoring started
+INFO:core.health_monitor:Check interval: 30 seconds
+INFO:core.health_monitor:Log file: C:\Users\julia\OneDrive\Julian\PycharmProjects\ClaudeQueue\data\health_monitor.log
+INFO:core.queue_server:Focus-preserving health monitor started
+INFO:claudequeue.health:Health monitoring loop started
+INFO:core.database:Database schema initialized successfully
+INFO:core.queue_server:Database initialized successfully
+ClaudeQueue Configuration Loaded
+- Environment: development
+- Port: 7600
+- Database: C:\Users\julia\OneDrive\Julian\PycharmProjects\ClaudeQueue\data\claude_queue.db
+- Projects: 4 configured
+ClaudeQueue modules loaded successfully
+Starting ClaudeQueue on port 7600
+Projects configured: ['homeassistant', 'medical', 'hansenemail', 'general']
+Ready for https://claudequeue.uk deployment
+ * Serving Flask app 'core.queue_server'
+ * Debug mode: on
+INFO:werkzeug:[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:7600
+ * Running on http://192.168.1.141:7600
+INFO:werkzeug:[33mPress CTRL+C to quit[0m
+INFO:werkzeug: * Restarting with watchdog (windowsapi)
+INFO:core.health_monitor:FocusPreservingHealthMonitor initialized
+INFO:core.health_monitor:System tray available: False
+INFO:core.health_monitor:Focus-preserving health monitoring started
+INFO:core.health_monitor:Check interval: 30 seconds
+INFO:core.health_monitor:Log file: C:\Users\julia\OneDrive\Julian\PycharmProjects\ClaudeQueue\data\health_monitor.log
+INFO:core.queue_server:Focus-preserving health monitor started
+INFO:claudequeue.health:Health monitoring loop started
+INFO:core.database:Database schema initialized successfully
+INFO:core.queue_server:Database initialized successfully
+WARNING:werkzeug: * Debugger is active!
+INFO:werkzeug: * Debugger PIN: 759-618-921
+INFO:claudequeue.health:Health status changed from offline to critical
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health status changed from offline to critical
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:claudequeue.health:Health check completed - Status: critical
+WARNING:claudequeue.health:disk_usage: Disk usage at 91.4%
+WARNING:claudequeue.health:task_failure_rate: High task failure rate: 50.0%
+INFO:werkzeug: * Detected change in 'C:\\Users\\julia\\OneDrive\\Julian\\PycharmProjects\\ClaudeQueue\\core\\queue_server.py', reloading
+INFO:werkzeug: * Detected change in 'C:\\Users\\julia\\OneDrive\\Julian\\PycharmProjects\\ClaudeQueue\\core\\sedhgFtNd', reloading
+ClaudeQueue Configuration Loaded
+- Environment: development
+- Port: 7600
+- Database: C:\Users\julia\OneDrive\Julian\PycharmProjects\ClaudeQueue\data\claude_queue.db
+- Projects: 4 configured
+ClaudeQueue modules loaded successfully
+Starting ClaudeQueue on port 7600
+Projects configured: ['homeassistant', 'medical', 'hansenemail', 'general']
+Ready for https://claudequeue.uk deployment
+INFO:werkzeug: * Restarting with watchdog (windowsapi)
+ClaudeQueue Configuration Loaded
+- Environment: development
+- Port: 7600
+- Database: C:\Users\julia\OneDrive\Julian\PycharmProjects\ClaudeQueue\data\claude_queue.db
+- Projects: 4 configured
+Traceback (most recent call last):
+  File "C:\Users\julia\OneDrive\Julian\PycharmProjects\ClaudeQueue\app.py", line 20, in <module>
+    from core.queue_server import create_app
+  File "C:\Users\julia\OneDrive\Julian\PycharmProjects\ClaudeQueue\core\queue_server.py", line 1480
+    def not_found(error):        # Debug: Force render error_analysis template for these routes        from flask import request        if request.path == "/error-analysis":            return render_template("error_analysis.html")        elif request.path == "/submit-error":            return render_template("submit_error.html")        return jsonify({"success": False, "error": "Not found"}), 404
+    ^^^
+IndentationError: expected an indented block after function definition on line 1479

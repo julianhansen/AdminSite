@@ -1,0 +1,98 @@
+{
+  "hooks": {
+    "post_tool_use": {
+      "enabled": true,
+      "triggers": ["Edit", "Write", "MultiEdit", "NotebookEdit"],
+      "actions": [
+        {
+          "type": "verify",
+          "script": "python core/hooks/post_edit_verify.py",
+          "description": "Auto-verify after file modifications"
+        },
+        {
+          "type": "agent",
+          "agent": "VERIFICATION_FINISHUP_AGENT",
+          "condition": "if_errors_detected"
+        }
+      ]
+    },
+    "pre_tool_use": {
+      "enabled": true,
+      "triggers": ["Bash"],
+      "actions": [
+        {
+          "type": "check",
+          "script": "python core/hooks/pre_bash_check.py",
+          "description": "Check for death spiral patterns before execution"
+        }
+      ]
+    },
+    "stop": {
+      "enabled": true,
+      "actions": [
+        {
+          "type": "verify",
+          "script": "python core/hooks/final_verification.py",
+          "description": "Final verification before claiming task complete"
+        },
+        {
+          "type": "claudequeue",
+          "condition": "if_verification_fails",
+          "submit_config": {
+            "agent_type": "VERIFICATION_FINISHUP_AGENT",
+            "priority": 1,
+            "model_type": "standard",
+            "queue_type": "coding",
+            "skip_permissions": true
+          }
+        }
+      ]
+    },
+    "user_prompt_submit": {
+      "enabled": true,
+      "patterns": ["test", "verify", "check", "confirm", "working"],
+      "actions": [
+        {
+          "type": "auto_trigger",
+          "script": "python core/hooks/detect_verification_need.py",
+          "description": "Detect when verification is needed"
+        }
+      ]
+    },
+    "error_detected": {
+      "enabled": true,
+      "actions": [
+        {
+          "type": "auto_recovery",
+          "script": "python core/hooks/trigger_auto_recovery.py",
+          "description": "Automatic error recovery"
+        },
+        {
+          "type": "claudequeue",
+          "condition": "if_auto_recovery_fails",
+          "submit_config": {
+            "agent_type": "CONCURRENT_REPAIR_AND_FINISHUP",
+            "priority": 1,
+            "model_type": "standard",
+            "queue_type": "coding",
+            "skip_permissions": true
+          }
+        }
+      ]
+    }
+  },
+  "config": {
+    "max_verification_time": 120,
+    "auto_submit_to_queue": true,
+    "parallel_verification": true,
+    "store_patterns_in_memory": true,
+    "death_spiral_detection": true,
+    "auto_recovery": true
+  },
+  "claudequeue": {
+    "endpoint": "http://localhost:7600",
+    "api_path": "/api/quick-add",
+    "status_path": "/api/status",
+    "auto_submit_on_failure": true
+  }
+}

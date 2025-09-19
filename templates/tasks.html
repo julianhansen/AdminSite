@@ -1,0 +1,1442 @@
+{% extends "base_template.html" %}
+
+{% block title %}All Tasks - ClaudeQueue{% endblock %}
+
+{% block styles %}
+<style>
+    :root {
+        --primary-color: #2563eb;
+        --secondary-color: #64748b;
+        --success-color: #059669;
+        --warning-color: #d97706;
+        --error-color: #dc2626;
+        --coding-color: #8b5cf6;
+        --planning-color: #10b981;
+        --bg-color: #0f172a;
+        --surface-color: #1e293b;
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --border-color: #334155;
+    }
+
+    .tasks-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .tasks-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 24px;
+        background: linear-gradient(135deg, var(--primary-color), #3b82f6);
+        border-radius: 12px;
+        color: var(--text-primary);
+        box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+    }
+
+    .tasks-header h1 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .tasks-header p {
+        margin: 8px 0 0 0;
+        opacity: 0.9;
+        font-size: 0.95rem;
+    }
+
+    .tasks-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: var(--surface-color);
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        border: 1px solid var(--border-color);
+        transition: all 0.2s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        border-color: var(--primary-color);
+    }
+
+    .stat-card h3 {
+        margin: 0 0 8px 0;
+        color: var(--primary-color);
+        font-size: 2rem;
+        font-weight: bold;
+    }
+
+    .stat-card p {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .filters-section {
+        background: var(--surface-color);
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        margin-bottom: 24px;
+        border: 1px solid var(--border-color);
+    }
+
+    .filters-section h3 {
+        color: var(--text-primary);
+        margin: 0 0 20px 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .filters-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .filter-group label {
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--text-primary);
+        font-size: 0.875rem;
+    }
+
+    .filter-group select, .filter-group input {
+        padding: 12px 16px;
+        background-color: var(--bg-color);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-size: 14px;
+        transition: all 0.2s;
+    }
+
+    .filter-group select:focus, .filter-group input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .tasks-table {
+        background: var(--surface-color);
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .tasks-table table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+    }
+
+    .tasks-table th {
+        background: var(--bg-color);
+        padding: 16px 14px;
+        text-align: left;
+        font-weight: 600;
+        color: var(--text-primary);
+        border-bottom: 2px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .tasks-table td {
+        padding: 14px;
+        border-bottom: 1px solid var(--border-color);
+        vertical-align: top;
+        color: var(--text-primary);
+    }
+
+    .tasks-table tbody tr {
+        transition: background-color 0.15s;
+    }
+
+    .tasks-table tbody tr:hover {
+        background-color: rgba(37, 99, 235, 0.05);
+    }
+
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .status-pending { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+    .status-running { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+    .status-completed { background: rgba(5, 150, 105, 0.2); color: #059669; }
+    .status-failed { background: rgba(220, 38, 38, 0.2); color: #dc2626; }
+    .status-cancelled { background: rgba(107, 114, 128, 0.2); color: #6b7280; }
+
+    .source-badge {
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+    }
+
+    .source-database { background: rgba(37, 99, 235, 0.2); color: var(--primary-color); }
+    .source-file_pending { background: rgba(217, 119, 6, 0.2); color: var(--warning-color); }
+    .source-file_completed { background: rgba(5, 150, 105, 0.2); color: var(--success-color); }
+    .source-file_failed { background: rgba(220, 38, 38, 0.2); color: var(--error-color); }
+
+    .priority-badge {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 11px;
+        font-weight: bold;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .priority-1 { background: var(--error-color); }
+    .priority-2 { background: #f59e0b; }
+    .priority-3 { background: var(--warning-color); color: #000; }
+    .priority-4 { background: var(--success-color); }
+    .priority-5 { background: var(--secondary-color); }
+
+    .task-description {
+        max-width: 320px;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .task-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 4px;
+        font-size: 0.9rem;
+    }
+
+    .task-desc-text {
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        line-height: 1.4;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        transition: all 0.2s;
+    }
+
+    .task-description:hover .task-desc-text {
+        white-space: normal;
+        word-break: break-word;
+        max-height: none;
+    }
+
+    .shortcode {
+        font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+        background: var(--primary-color);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .loading {
+        text-align: center;
+        padding: 60px;
+        color: var(--text-secondary);
+    }
+
+    .loading .spinner {
+        border: 4px solid var(--border-color);
+        border-top: 4px solid var(--primary-color);
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 24px;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .error-message {
+        background: rgba(220, 38, 38, 0.1);
+        color: var(--error-color);
+        padding: 20px;
+        border-radius: 12px;
+        margin: 20px 0;
+        border: 1px solid rgba(220, 38, 38, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .error-message::before {
+        content: '⚠️';
+        font-size: 1.2rem;
+    }
+
+    .refresh-btn {
+        background: var(--success-color);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .refresh-btn:hover {
+        background: #047857;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+    }
+
+    .refresh-btn:disabled {
+        background: var(--secondary-color);
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .refresh-btn:active {
+        transform: translateY(0);
+    }
+
+    .task-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .btn-sm {
+        padding: 6px 12px;
+        font-size: 11px;
+        font-weight: 500;
+        border-radius: 6px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .btn-view {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .btn-view:hover {
+        background: #1d4ed8;
+        color: white;
+        text-decoration: none;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+    }
+
+    .no-tasks {
+        text-align: center;
+        padding: 60px;
+        color: var(--text-secondary);
+        background: var(--surface-color);
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+    }
+
+    .no-tasks h3 {
+        color: var(--text-primary);
+        margin-bottom: 12px;
+        font-size: 1.25rem;
+    }
+
+    .no-tasks p {
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 10000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal-content {
+        background: var(--surface-color);
+        margin: 5% auto;
+        padding: 0;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        width: 90%;
+        max-width: 800px;
+        max-height: 80vh;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        animation: slideIn 0.3s ease;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, var(--primary-color), #3b82f6);
+        color: var(--text-primary);
+        padding: 20px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h2 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: var(--text-primary);
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+    }
+
+    .modal-close:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-body {
+        padding: 24px;
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+
+    .modal-footer {
+        padding: 16px 24px;
+        background: var(--bg-color);
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    .prompt-textarea {
+        width: 100%;
+        min-height: 300px;
+        max-height: 400px;
+        padding: 16px;
+        background: var(--bg-color);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-family: 'JetBrains Mono', 'Courier New', monospace;
+        font-size: 13px;
+        line-height: 1.5;
+        resize: vertical;
+    }
+
+    .prompt-textarea:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .btn-modal {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-transform: none;
+    }
+
+    .btn-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+    }
+
+    .btn-success {
+        background: var(--success-color);
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #047857;
+        transform: translateY(-1px);
+    }
+
+    .btn-danger {
+        background: var(--error-color);
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #b91c1c;
+        transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+        background: var(--secondary-color);
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #475569;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px) scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .task-meta {
+        background: var(--bg-color);
+        padding: 16px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        border: 1px solid var(--border-color);
+    }
+
+    .task-meta h4 {
+        margin: 0 0 12px 0;
+        color: var(--text-primary);
+        font-size: 1rem;
+    }
+
+    .task-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+        font-size: 13px;
+    }
+
+    .task-meta-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .task-meta-item:last-child {
+        border-bottom: none;
+    }
+
+    .task-meta-label {
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .task-meta-value {
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .queue-type-badge {
+        background: var(--border-color);
+        color: var(--text-secondary);
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .queue-planning {
+        background: rgba(16, 185, 129, 0.2);
+        color: var(--planning-color);
+    }
+    .queue-coding {
+        background: rgba(139, 92, 246, 0.2);
+        color: var(--coding-color);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .tasks-container {
+            padding: 16px;
+        }
+
+        .tasks-header {
+            flex-direction: column;
+            gap: 16px;
+            text-align: center;
+        }
+
+        .tasks-stats {
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+        }
+
+        .filters-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .tasks-table {
+            font-size: 0.875rem;
+        }
+
+        .tasks-table th,
+        .tasks-table td {
+            padding: 10px 8px;
+        }
+
+        .task-description {
+            max-width: 200px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .tasks-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .stat-card {
+            padding: 16px;
+        }
+
+        .stat-card h3 {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tasks-container">
+    <div class="tasks-header">
+        <div>
+            <h1>
+                📋 All Tasks
+            </h1>
+            <p>Comprehensive view of all tasks from database and file system</p>
+        </div>
+        <button class="refresh-btn" onclick="refreshTasks()" id="refresh-btn">
+            🔄 Refresh
+        </button>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="tasks-stats" id="stats-container">
+        <!-- Statistics will be loaded here -->
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-section">
+        <h3 style="margin-top: 0;">🔍 Filters & Search</h3>
+        <div class="filters-grid">
+            <div class="filter-group">
+                <label for="status-filter">Status</label>
+                <select id="status-filter" onchange="applyFilters()">
+                    <option value="">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="running">Running</option>
+                    <option value="completed">Completed</option>
+                    <option value="failed">Failed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="source-filter">Source</label>
+                <select id="source-filter" onchange="applyFilters()">
+                    <option value="">All Sources</option>
+                    <option value="database">Database</option>
+                    <option value="file_pending">File: Pending</option>
+                    <option value="file_completed">File: Completed</option>
+                    <option value="file_failed">File: Failed</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="queue-filter">Queue Type</label>
+                <select id="queue-filter" onchange="applyFilters()">
+                    <option value="">All Queues</option>
+                    <option value="coding">Coding</option>
+                    <option value="planning">Planning</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="search-input">Search</label>
+                <input type="text" id="search-input" placeholder="Search tasks..." onkeyup="applyFilters()">
+            </div>
+        </div>
+    </div>
+
+    <!-- Tasks Table -->
+    <div class="tasks-table">
+        <div class="table-responsive">
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Loading tasks...</p>
+            </div>
+
+            <div id="error-container" class="error-message" style="display: none;">
+                <strong>Error loading tasks:</strong>
+                <span id="error-message"></span>
+            </div>
+
+            <table id="tasks-table" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>🏷️ Code</th>
+                        <th>📂 Source</th>
+                        <th>⚡ Status</th>
+                        <th>🔥 Priority</th>
+                        <th>📋 Queue</th>
+                        <th>📝 Task</th>
+                        <th>🏗️ Project</th>
+                        <th>📅 Created</th>
+                        <th>🔄 Updated</th>
+                        <th>⚙️ Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tasks-tbody">
+                    <!-- Tasks will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="no-tasks" class="no-tasks" style="display: none;">
+        <h3>No tasks found</h3>
+        <p>Try adjusting your filters or add some tasks to get started.</p>
+    </div>
+</div>
+
+<!-- View Prompt Modal -->
+<div id="viewPromptModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>📋 Task Prompt</h2>
+            <button class="modal-close" onclick="closeModal('viewPromptModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="viewPromptMeta" class="task-meta">
+                <!-- Task metadata will be loaded here -->
+            </div>
+            <div id="viewPromptContent" style="white-space: pre-wrap; font-family: 'JetBrains Mono', monospace; background: var(--bg-color); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); color: var(--text-primary); line-height: 1.5;">
+                <!-- Prompt content will be loaded here -->
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal btn-secondary" onclick="closeModal('viewPromptModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Prompt Modal -->
+<div id="editPromptModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>✏️ Edit Task Prompt</h2>
+            <button class="modal-close" onclick="closeModal('editPromptModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="editPromptMeta" class="task-meta">
+                <!-- Task metadata will be loaded here -->
+            </div>
+            <textarea id="editPromptTextarea" class="prompt-textarea" placeholder="Enter task prompt here..."></textarea>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal btn-secondary" onclick="closeModal('editPromptModal')">Cancel</button>
+            <button class="btn-modal btn-primary" onclick="savePrompt()">💾 Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<!-- Execute Task Modal -->
+<div id="executeTaskModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>🚀 Execute Task</h2>
+            <button class="modal-close" onclick="closeModal('executeTaskModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="executeTaskMeta" class="task-meta">
+                <!-- Task metadata will be loaded here -->
+            </div>
+            <div id="executeTaskPrompt" style="white-space: pre-wrap; font-family: 'JetBrains Mono', monospace; background: var(--bg-color); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); color: var(--text-primary); line-height: 1.5; max-height: 200px; overflow-y: auto;">
+                <!-- Prompt preview will be loaded here -->
+            </div>
+            <div id="executeTaskStatus" style="margin-top: 16px; padding: 12px; border-radius: 8px; display: none;">
+                <!-- Execution status will be shown here -->
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal btn-secondary" onclick="closeModal('executeTaskModal')">Cancel</button>
+            <button id="executeTaskBtn" class="btn-modal btn-danger" onclick="confirmExecuteTask()">▶️ Execute Now</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let allTasks = [];
+let filteredTasks = [];
+
+async function loadTasks() {
+    const refreshBtn = document.getElementById('refresh-btn');
+    refreshBtn.disabled = true;
+    refreshBtn.innerHTML = '⏳ Loading...';
+
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('error-container').style.display = 'none';
+    document.getElementById('tasks-table').style.display = 'none';
+    document.getElementById('no-tasks').style.display = 'none';
+
+    try {
+        const response = await fetch('/api/tasks/all');
+        const data = await response.json();
+
+        if (data.success) {
+            allTasks = data.tasks;
+            updateStatistics(data.stats);
+            applyFilters();
+
+            // Show success message briefly
+            showStatusMessage(`✨ Loaded ${data.tasks.length} tasks successfully`, 'success');
+        } else {
+            showError(data.error || 'Failed to load tasks');
+        }
+    } catch (error) {
+        console.error('Error loading tasks:', error);
+        showError('Network error: ' + error.message);
+    } finally {
+        document.getElementById('loading').style.display = 'none';
+        refreshBtn.disabled = false;
+        refreshBtn.innerHTML = '🔄 Refresh';
+    }
+}
+
+function updateStatistics(stats) {
+    const statsContainer = document.getElementById('stats-container');
+    statsContainer.innerHTML = `
+        <div class="stat-card">
+            <h3>${stats.total_tasks}</h3>
+            <p>Total Tasks</p>
+        </div>
+        <div class="stat-card">
+            <h3>${stats.database_tasks}</h3>
+            <p>Database Tasks</p>
+        </div>
+        <div class="stat-card">
+            <h3>${stats.pending_files}</h3>
+            <p>Pending Files</p>
+        </div>
+        <div class="stat-card">
+            <h3>${stats.completed_files}</h3>
+            <p>Completed Files</p>
+        </div>
+        <div class="stat-card">
+            <h3>${stats.failed_files}</h3>
+            <p>Failed Files</p>
+        </div>
+        <div class="stat-card">
+            <h3>${stats.by_status.pending}</h3>
+            <p>Pending</p>
+        </div>
+        <div class="stat-card">
+            <h3>${stats.by_status.running}</h3>
+            <p>Running</p>
+        </div>
+        <div class="stat-card">
+            <h3>${stats.by_status.completed}</h3>
+            <p>Completed</p>
+        </div>
+    `;
+}
+
+function applyFilters() {
+    const statusFilter = document.getElementById('status-filter').value;
+    const sourceFilter = document.getElementById('source-filter').value;
+    const queueFilter = document.getElementById('queue-filter').value;
+    const searchTerm = document.getElementById('search-input').value.toLowerCase();
+
+    filteredTasks = allTasks.filter(task => {
+        // Status filter
+        if (statusFilter && task.status !== statusFilter) return false;
+
+        // Source filter
+        if (sourceFilter && task.source !== sourceFilter) return false;
+
+        // Queue filter
+        if (queueFilter && task.queue_type !== queueFilter) return false;
+
+        // Search filter
+        if (searchTerm) {
+            const searchableText = [
+                task.name || '',
+                task.description || '',
+                task.shortcode || '',
+                task.project_context || '',
+                task.prompt || ''
+            ].join(' ').toLowerCase();
+
+            if (!searchableText.includes(searchTerm)) return false;
+        }
+
+        return true;
+    });
+
+    renderTasks();
+}
+
+function renderTasks() {
+    const tbody = document.getElementById('tasks-tbody');
+    const table = document.getElementById('tasks-table');
+    const noTasks = document.getElementById('no-tasks');
+
+    if (filteredTasks.length === 0) {
+        table.style.display = 'none';
+        noTasks.style.display = 'block';
+        return;
+    }
+
+    table.style.display = 'table';
+    noTasks.style.display = 'none';
+
+    tbody.innerHTML = filteredTasks.map((task, index) => {
+        const createdDate = task.created_at ? new Date(task.created_at).toLocaleString() : 'Unknown';
+        const updatedDate = task.updated_at ? new Date(task.updated_at).toLocaleString() : 'Unknown';
+        const statusEmoji = getStatusEmoji(task.status);
+        const priorityText = getPriorityText(task.priority);
+
+        return `
+            <tr onclick="highlightRow(this)" style="cursor: pointer;">
+                <td>
+                    <span class="shortcode">${escapeHtml(task.shortcode || 'N/A')}</span>
+                </td>
+                <td>
+                    <span class="source-badge source-${task.source}">${formatSource(task.source)}</span>
+                </td>
+                <td>
+                    <span class="status-badge status-${task.status}">${statusEmoji} ${task.status}</span>
+                </td>
+                <td>
+                    <span class="priority-badge priority-${task.priority}" title="${priorityText}">${task.priority}</span>
+                </td>
+                <td>
+                    <span class="queue-type-badge queue-${task.queue_type}">${task.queue_type}</span>
+                </td>
+                <td>
+                    <div class="task-description" title="${escapeHtml(task.description || '')}">
+                        <div class="task-name">${escapeHtml(task.name || 'Unnamed Task')}</div>
+                        <div class="task-desc-text">${escapeHtml(task.description || 'No description available')}</div>
+                    </div>
+                </td>
+                <td>
+                    <small>${escapeHtml(task.project_context || 'general')}</small>
+                </td>
+                <td>
+                    <small title="${createdDate}">${formatRelativeTime(task.created_at)}</small>
+                </td>
+                <td>
+                    <small title="${updatedDate}">${formatRelativeTime(task.updated_at)}</small>
+                </td>
+                <td>
+                    <div class="task-actions">
+                        <button class="btn-sm btn-view" onclick="event.stopPropagation(); viewPrompt('${task.id}', '${escapeHtml(task.name || 'Unnamed Task')}')">👁️ View</button>
+                        <button class="btn-sm btn-primary" onclick="event.stopPropagation(); editPrompt('${task.id}', '${escapeHtml(task.name || 'Unnamed Task')}')">✏️ Edit</button>
+                        <button class="btn-sm btn-success" onclick="event.stopPropagation(); executeTask('${task.id}', '${escapeHtml(task.name || 'Unnamed Task')}')">▶️ Run</button>
+                        ${task.view_url ? `<a href="${task.view_url}" class="btn-sm btn-view" onclick="event.stopPropagation()">🔗 Link</a>` : ''}
+                        ${task.file_path ? `<button class="btn-sm btn-view" onclick="event.stopPropagation(); viewFile('${escapeHtml(task.file_path)}')">📄 File</button>` : ''}
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+
+    // Update result count
+    updateResultCount();
+}
+
+function formatSource(source) {
+    const sourceMap = {
+        'database': 'Database',
+        'file_pending': 'Pending File',
+        'file_completed': 'Completed File',
+        'file_failed': 'Failed File'
+    };
+    return sourceMap[source] || source;
+}
+
+function escapeHtml(unsafe) {
+    return unsafe
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function viewFile(filePath) {
+    // For now, just alert the file path
+    // In the future, this could open a modal with file contents
+    alert(`File: ${filePath}\n\nThis would show file contents in a future update.`);
+}
+
+function showError(message) {
+    document.getElementById('error-message').textContent = message;
+    document.getElementById('error-container').style.display = 'block';
+    document.getElementById('tasks-table').style.display = 'none';
+    document.getElementById('no-tasks').style.display = 'none';
+}
+
+// New helper functions for enhanced UI
+function getStatusEmoji(status) {
+    const statusEmojis = {
+        'pending': '⏳',
+        'running': '⚙️',
+        'completed': '✅',
+        'failed': '❌',
+        'cancelled': '⏹️'
+    };
+    return statusEmojis[status] || '🔶';
+}
+
+function getPriorityText(priority) {
+    const priorityTexts = {
+        1: 'Critical - Urgent',
+        2: 'High Priority',
+        3: 'Normal Priority',
+        4: 'Low Priority',
+        5: 'Lowest Priority'
+    };
+    return priorityTexts[priority] || 'Unknown Priority';
+}
+
+function formatRelativeTime(dateString) {
+    if (!dateString) return 'Unknown';
+
+    const date = new Date(dateString);
+    const now = new Date();
+    const diff = now - date;
+    const seconds = Math.floor(diff / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+
+    if (days > 0) return `${days}d ago`;
+    if (hours > 0) return `${hours}h ago`;
+    if (minutes > 0) return `${minutes}m ago`;
+    return 'Just now';
+}
+
+function highlightRow(row) {
+    // Remove existing highlights
+    document.querySelectorAll('tr.highlighted').forEach(r => r.classList.remove('highlighted'));
+    // Add highlight to clicked row
+    row.classList.add('highlighted');
+}
+
+function updateResultCount() {
+    const resultCount = document.createElement('div');
+    resultCount.style.cssText = 'text-align: center; padding: 10px; color: var(--text-secondary); font-size: 0.875rem;';
+    resultCount.innerHTML = `Showing ${filteredTasks.length} of ${allTasks.length} tasks`;
+
+    // Remove existing count if it exists
+    const existingCount = document.querySelector('.result-count');
+    if (existingCount) existingCount.remove();
+
+    resultCount.className = 'result-count';
+    document.querySelector('.tasks-table').appendChild(resultCount);
+}
+
+function showStatusMessage(message, type = 'info') {
+    const statusDiv = document.createElement('div');
+    statusDiv.className = `status-message ${type}`;
+    statusDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 12px 20px;
+        border-radius: 8px;
+        color: white;
+        font-weight: 500;
+        z-index: 10000;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+    `;
+
+    if (type === 'success') {
+        statusDiv.style.background = 'var(--success-color)';
+    } else if (type === 'error') {
+        statusDiv.style.background = 'var(--error-color)';
+    } else {
+        statusDiv.style.background = 'var(--primary-color)';
+    }
+
+    statusDiv.textContent = message;
+    document.body.appendChild(statusDiv);
+
+    // Animate in
+    requestAnimationFrame(() => {
+        statusDiv.style.transform = 'translateX(0)';
+    });
+
+    // Remove after 3 seconds
+    setTimeout(() => {
+        statusDiv.style.transform = 'translateX(100%)';
+        setTimeout(() => statusDiv.remove(), 300);
+    }, 3000);
+}
+
+function refreshTasks() {
+    loadTasks();
+}
+
+// Modal Management Functions
+let currentTaskId = null;
+
+function openModal(modalId) {
+    document.getElementById(modalId).style.display = 'block';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+    document.body.style.overflow = 'auto';
+    currentTaskId = null;
+}
+
+function generateTaskMeta(task) {
+    const createdDate = task.created_at ? new Date(task.created_at).toLocaleString() : 'Unknown';
+    const updatedDate = task.updated_at ? new Date(task.updated_at).toLocaleString() : 'Unknown';
+
+    return `
+        <h4>Task Information</h4>
+        <div class="task-meta-grid">
+            <div class="task-meta-item">
+                <span class="task-meta-label">Shortcode:</span>
+                <span class="task-meta-value">${escapeHtml(task.shortcode || 'N/A')}</span>
+            </div>
+            <div class="task-meta-item">
+                <span class="task-meta-label">Status:</span>
+                <span class="task-meta-value">${task.status}</span>
+            </div>
+            <div class="task-meta-item">
+                <span class="task-meta-label">Priority:</span>
+                <span class="task-meta-value">${task.priority}</span>
+            </div>
+            <div class="task-meta-item">
+                <span class="task-meta-label">Queue:</span>
+                <span class="task-meta-value">${task.queue_type}</span>
+            </div>
+            <div class="task-meta-item">
+                <span class="task-meta-label">Source:</span>
+                <span class="task-meta-value">${formatSource(task.source)}</span>
+            </div>
+            <div class="task-meta-item">
+                <span class="task-meta-label">Project:</span>
+                <span class="task-meta-value">${escapeHtml(task.project_context || 'general')}</span>
+            </div>
+            <div class="task-meta-item">
+                <span class="task-meta-label">Created:</span>
+                <span class="task-meta-value">${createdDate}</span>
+            </div>
+            <div class="task-meta-item">
+                <span class="task-meta-label">Updated:</span>
+                <span class="task-meta-value">${updatedDate}</span>
+            </div>
+        </div>
+    `;
+}
+
+// View Prompt Modal
+async function viewPrompt(taskId, taskName) {
+    currentTaskId = taskId;
+
+    try {
+        const response = await fetch(`/api/task/${taskId}/prompt`);
+        const data = await response.json();
+
+        if (data.success) {
+            document.getElementById('viewPromptMeta').innerHTML = generateTaskMeta(data.task);
+            document.getElementById('viewPromptContent').textContent = data.prompt || 'No prompt content available';
+            openModal('viewPromptModal');
+        } else {
+            showStatusMessage(`❌ Failed to load prompt: ${data.error}`, 'error');
+        }
+    } catch (error) {
+        console.error('Error loading prompt:', error);
+        showStatusMessage(`❌ Network error: ${error.message}`, 'error');
+    }
+}
+
+// Edit Prompt Modal
+async function editPrompt(taskId, taskName) {
+    currentTaskId = taskId;
+
+    try {
+        const response = await fetch(`/api/task/${taskId}/prompt`);
+        const data = await response.json();
+
+        if (data.success) {
+            document.getElementById('editPromptMeta').innerHTML = generateTaskMeta(data.task);
+            document.getElementById('editPromptTextarea').value = data.prompt || '';
+            openModal('editPromptModal');
+        } else {
+            showStatusMessage(`❌ Failed to load prompt for editing: ${data.error}`, 'error');
+        }
+    } catch (error) {
+        console.error('Error loading prompt for editing:', error);
+        showStatusMessage(`❌ Network error: ${error.message}`, 'error');
+    }
+}
+
+// Save Prompt Changes
+async function savePrompt() {
+    if (!currentTaskId) {
+        showStatusMessage('❌ No task selected', 'error');
+        return;
+    }
+
+    const newPrompt = document.getElementById('editPromptTextarea').value;
+
+    if (!newPrompt.trim()) {
+        showStatusMessage('❌ Prompt cannot be empty', 'error');
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/task/${currentTaskId}/prompt`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                prompt: newPrompt
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            showStatusMessage('✅ Prompt updated successfully', 'success');
+            closeModal('editPromptModal');
+            loadTasks(); // Refresh task list
+        } else {
+            showStatusMessage(`❌ Failed to save prompt: ${data.error}`, 'error');
+        }
+    } catch (error) {
+        console.error('Error saving prompt:', error);
+        showStatusMessage(`❌ Network error: ${error.message}`, 'error');
+    }
+}
+
+// Execute Task Modal
+async function executeTask(taskId, taskName) {
+    currentTaskId = taskId;
+
+    try {
+        const response = await fetch(`/api/task/${taskId}/prompt`);
+        const data = await response.json();
+
+        if (data.success) {
+            document.getElementById('executeTaskMeta').innerHTML = generateTaskMeta(data.task);
+            document.getElementById('executeTaskPrompt').textContent = data.prompt || 'No prompt content available';
+            document.getElementById('executeTaskStatus').style.display = 'none';
+            document.getElementById('executeTaskBtn').disabled = false;
+            document.getElementById('executeTaskBtn').textContent = '▶️ Execute Now';
+            openModal('executeTaskModal');
+        } else {
+            showStatusMessage(`❌ Failed to load task for execution: ${data.error}`, 'error');
+        }
+    } catch (error) {
+        console.error('Error loading task for execution:', error);
+        showStatusMessage(`❌ Network error: ${error.message}`, 'error');
+    }
+}
+
+// Confirm Task Execution
+async function confirmExecuteTask() {
+    if (!currentTaskId) {
+        showStatusMessage('❌ No task selected', 'error');
+        return;
+    }
+
+    const executeBtn = document.getElementById('executeTaskBtn');
+    const statusDiv = document.getElementById('executeTaskStatus');
+
+    executeBtn.disabled = true;
+    executeBtn.textContent = '⚙️ Executing...';
+
+    statusDiv.style.display = 'block';
+    statusDiv.style.background = 'rgba(59, 130, 246, 0.1)';
+    statusDiv.style.borderLeft = '4px solid #3b82f6';
+    statusDiv.style.color = '#3b82f6';
+    statusDiv.innerHTML = '🚀 Sending task to Worker Claude for execution...';
+
+    try {
+        const response = await fetch(`/api/task/${currentTaskId}/execute-immediate`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            statusDiv.style.background = 'rgba(5, 150, 105, 0.1)';
+            statusDiv.style.borderLeft = '4px solid #059669';
+            statusDiv.style.color = '#059669';
+            statusDiv.innerHTML = `✅ Task execution started successfully!<br><small>Execution ID: ${data.execution_id}</small>`;
+
+            executeBtn.textContent = '✅ Executed';
+
+            showStatusMessage('🚀 Task sent to Worker Claude for execution', 'success');
+
+            // Auto-close modal after 2 seconds
+            setTimeout(() => {
+                closeModal('executeTaskModal');
+                loadTasks(); // Refresh task list
+            }, 2000);
+
+        } else {
+            statusDiv.style.background = 'rgba(220, 38, 38, 0.1)';
+            statusDiv.style.borderLeft = '4px solid #dc2626';
+            statusDiv.style.color = '#dc2626';
+            statusDiv.innerHTML = `❌ Execution failed: ${data.error}`;
+
+            executeBtn.disabled = false;
+            executeBtn.textContent = '▶️ Execute Now';
+
+            showStatusMessage(`❌ Failed to execute task: ${data.error}`, 'error');
+        }
+    } catch (error) {
+        console.error('Error executing task:', error);
+
+        statusDiv.style.background = 'rgba(220, 38, 38, 0.1)';
+        statusDiv.style.borderLeft = '4px solid #dc2626';
+        statusDiv.style.color = '#dc2626';
+        statusDiv.innerHTML = `❌ Network error: ${error.message}`;
+
+        executeBtn.disabled = false;
+        executeBtn.textContent = '▶️ Execute Now';
+
+        showStatusMessage(`❌ Network error: ${error.message}`, 'error');
+    }
+}
+
+// Add CSS for row highlighting
+const style = document.createElement('style');
+style.textContent = `
+    tr.highlighted {
+        background-color: rgba(37, 99, 235, 0.1) !important;
+        transform: scale(1.01);
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);
+    }
+`;
+document.head.appendChild(style);
+
+// Load tasks when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    loadTasks();
+
+    // Auto-refresh every 30 seconds
+    setInterval(loadTasks, 30000);
+
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.key === 'r') {
+            e.preventDefault();
+            refreshTasks();
+            showStatusMessage('🔄 Refreshing tasks...', 'info');
+        }
+
+        if (e.key === 'Escape') {
+            // Close any open modals
+            const openModals = document.querySelectorAll('.modal[style*="display: block"]');
+            openModals.forEach(modal => {
+                modal.style.display = 'none';
+            });
+            document.body.style.overflow = 'auto';
+            currentTaskId = null;
+
+            // Clear any highlights
+            document.querySelectorAll('tr.highlighted').forEach(r => r.classList.remove('highlighted'));
+        }
+    });
+
+    // Show welcome message
+    showStatusMessage('🚀 Task management interface loaded', 'success');
+});
+</script>
+{% endblock %}

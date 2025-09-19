@@ -19,7 +19,7 @@ TEMPLATES_DIR.mkdir(exist_ok=True)
 STATIC_DIR.mkdir(exist_ok=True)
 
 # Server Configuration
-PORT = int(os.getenv("CLAUDEQUEUE_PORT", 7600))
+PORT = int(os.getenv("CLAUDEQUEUE_PORT", 7600))  # Changed from 7601 - old error system removed
 HOST = os.getenv("CLAUDEQUEUE_HOST", "0.0.0.0")
 DEBUG = os.getenv("CLAUDEQUEUE_DEBUG", "true").lower() == "true"
 

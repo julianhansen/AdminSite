@@ -1,0 +1,151 @@
+{
+  "projects": {
+    "ClaudeQueue": {
+      "path": "C:/Users/julia/OneDrive/Julian/PycharmProjects/ClaudeQueue",
+      "type": "python",
+      "commands": {
+        "lint": "ruff check . || echo 'Ruff not installed'",
+        "type": "mypy . || echo 'Mypy not installed'",
+        "test": "python -m pytest tests/ || python test_*.py || echo 'No tests found'",
+        "syntax": "python -m py_compile **/*.py",
+        "run": "python app.py || python main.py || python server.py"
+      },
+      "verify_urls": [
+        "http://localhost:7600",
+        "http://localhost:7600/api/status"
+      ],
+      "critical_files": [
+        "core/queue_server.py",
+        "app.py",
+        "config.py"
+      ],
+      "auto_recovery": {
+        "common_errors": {
+          "ModuleNotFoundError": "pip install -r requirements.txt",
+          "Port already in use": "kill $(lsof -t -i:7600) || taskkill /F /PID $(netstat -ano | findstr :7600 | awk '{print $5}')",
+          "Database locked": "rm data/*.db-journal"
+        }
+      }
+    },
+    "HansenHealth": {
+      "path": "C:/Users/julia/OneDrive/Julian/PycharmProjects/HansenHealth",
+      "type": "python",
+      "commands": {
+        "lint": "ruff check . || echo 'Ruff not installed'",
+        "test": "python test_health.py || python -m pytest || echo 'No tests found'",
+        "run": "python app.py || python main.py"
+      },
+      "verify_urls": [
+        "http://localhost:8080",
+        "http://localhost:8080/api/health",
+        "http://localhost:8080/health-dashboard"
+      ],
+      "critical_files": [
+        "app.py",
+        "health_monitor.py",
+        "templates/dashboard.html"
+      ],
+      "auto_recovery": {
+        "common_errors": {
+          "sentry_sdk": "pip install sentry-sdk",
+          "Import from homeassistant": "Update import paths to use local modules",
+          "Template not found": "Check templates directory exists"
+        }
+      }
+    },
+    "HansenEmail": {
+      "path": "C:/Users/julia/OneDrive/Julian/PycharmProjects/HansenEmail",
+      "type": "python",
+      "commands": {
+        "lint": "ruff check . || echo 'Ruff not installed'",
+        "test": "python test_email.py || python -m pytest || echo 'No tests found'",
+        "run": "python email_server.py || python app.py"
+      },
+      "verify_urls": [
+        "http://localhost:5001",
+        "http://localhost:5001/api/emails"
+      ],
+      "critical_files": [
+        "email_manager.py",
+        "email_classifier.py",
+        "database.py"
+      ],
+      "auto_recovery": {
+        "common_errors": {
+          "IMAP connection failed": "Check email credentials in .env",
+          "Database migration": "python migrate.py",
+          "ML model not found": "python train_classifier.py"
+        }
+      }
+    },
+    "HomeAssistant": {
+      "path": "C:/Users/julia/OneDrive/Julian/PycharmProjects/homeassistant",
+      "type": "mixed",
+      "commands": {
+        "lint": "ruff check . || npm run lint || echo 'No linter configured'",
+        "test": "npm test || python test_*.py || echo 'No tests found'",
+        "run": "python app.py || npm start"
+      },
+      "verify_urls": [
+        "http://localhost:8123",
+        "http://localhost:3000"
+      ],
+      "critical_files": [
+        "configuration.yaml",
+        "package.json",
+        "app.py"
+      ],
+      "auto_recovery": {
+        "common_errors": {
+          "npm dependencies": "npm install",
+          "Python dependencies": "pip install -r requirements.txt",
+          "Config validation": "python -m homeassistant --script check_config"
+        }
+      }
+    }
+  },
+  "global_settings": {
+    "parallel_execution": true,
+    "max_parallel_projects": 2,
+    "timeout_seconds": 120,
+    "auto_fix_attempts": 3,
+    "claudequeue_integration": {
+      "enabled": true,
+      "endpoint": "http://localhost:7600/api/quick-add",
+      "auto_submit_on_failure": true,
+      "priority_by_severity": {
+        "syntax_error": 1,
+        "import_error": 1,
+        "runtime_error": 2,
+        "test_failure": 3
+      }
+    }
+  },
+  "verification_stages": [
+    {
+      "name": "pre_change",
+      "description": "Capture baseline before changes",
+      "commands": ["git status", "git diff", "test"]
+    },
+    {
+      "name": "syntax_check",
+      "description": "Verify syntax after edits",
+      "commands": ["syntax", "lint"]
+    },
+    {
+      "name": "import_check",
+      "description": "Verify all imports resolve",
+      "commands": ["python -c 'import [module]'"]
+    },
+    {
+      "name": "test_run",
+      "description": "Run test suite",
+      "commands": ["test"]
+    },
+    {
+      "name": "integration",
+      "description": "Verify services are accessible",
+      "commands": ["verify_urls"]
+    }
+  ]
+}

@@ -16,6 +16,13 @@ import time
 import logging
 import random
 from typing import Dict, List, Optional, Any
+import sentry_sdk
+from sentry_sdk.integrations.flask import FlaskIntegration
+from sentry_sdk.integrations.logging import LoggingIntegration
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 from .database import get_db, ClaudeQueueDB
 from .executor import ClaudeTaskExecutor
@@ -57,12 +64,137 @@ scheduler_running = False
 active_executions = {}  # execution_id -> executor instance
 health_monitor = None  # Global health monitor instance
 
+def sentry_error_handler(event, hint):
+    """
+    Enhanced Sentry error handler with MCP memory pattern recognition
+    Automatically creates ClaudeQueue tasks for errors and learns from patterns
+    """
+    try:
+        error_type = event.get('exception', {}).get('values', [{}])[-1].get('type', 'UnknownError')
+        error_message = event.get('exception', {}).get('values', [{}])[-1].get('value', 'No message')
+        error_context = event.get('contexts', {})
+        stack_trace = str(event.get('exception', {}).get('values', [{}])[-1].get('stacktrace', {}))
+
+        # Check memory for similar error patterns using MCP
+        try:
+            from mcp__memory__search_nodes import search_nodes
+            similar_patterns = search_nodes(f"sentry error {error_type}")
+            pattern_exists = len(similar_patterns.get('entities', [])) > 0
+
+            if pattern_exists:
+                logger.info(f"Found similar error pattern for {error_type} in memory")
+                # Check if we have a known solution
+                for entity in similar_patterns.get('entities', []):
+                    observations = entity.get('observations', [])
+                    solution_found = any('SOLUTION:' in obs for obs in observations)
+                    if solution_found:
+                        logger.info(f"Known solution exists for {error_type} - applying auto-fix")
+                        # TODO: Implement auto-fix application
+        except Exception as memory_error:
+            logger.warning(f"MCP memory lookup failed: {memory_error}")
+            pattern_exists = False
+
+        # Create enhanced task description with MCP integration
+        task_prompt = f"""
+ENHANCED SENTRY ERROR ANALYSIS - MCP Integration
+
+Error Type: {error_type}
+Message: {error_message}
+Timestamp: {datetime.datetime.now().isoformat()}
+Sentry Event ID: {event.get('event_id')}
+Pattern Exists in Memory: {pattern_exists}
+
+Context:
+{json.dumps(error_context, indent=2) if error_context else 'None'}
+
+Stack Trace:
+{stack_trace}
+
+MCP-ENHANCED ANALYSIS REQUIREMENTS:
+1. Use mcp__memory__search_nodes to check for similar error patterns: "{error_type}"
+2. If pattern exists:
+   - Retrieve known solution from memory observations
+   - Apply existing fix with modifications for current context
+   - Update pattern with new context if needed
+3. If new pattern:
+   - Analyze root cause thoroughly
+   - Implement comprehensive fix
+   - Use mcp__memory__create_entities to store: error_pattern, solution, prevention_steps
+   - Create relationships: error_type → solution → prevention
+
+4. Use appropriate MCP tools for verification:
+   - mcp__filesystem__ for file operations
+   - mcp__playwright__ for UI testing if needed
+   - mcp__github__ for version control
+
+5. Store learning outcomes:
+   - mcp__memory__add_observations with fix details
+   - mcp__memory__create_relations for error → solution patterns
+
+EXPECTED OUTCOME:
+- Error fixed and verified working
+- Pattern stored in memory for future auto-resolution
+- Preventive measures implemented
+- Documentation updated if needed
+"""
+
+        # Enhanced task creation with pattern context
+        db = get_db()
+        shortcode = f"SEN{random.randint(1000, 9999)}"
+
+        task_id = db.create_task(
+            name=f"Sentry Error Analysis - {error_type}",
+            prompt=task_prompt,
+            shortcode=shortcode,
+            priority=1 if not pattern_exists else 2,  # Higher priority for new patterns
+            model_type='standard',
+            queue_type='coding',
+            agent_type='VERIFICATION_FINISHUP_AGENT',
+            skip_permissions=True,
+            project_context='general'
+        )
+        logger.info(f"Created enhanced Sentry analysis task {shortcode} (Pattern: {pattern_exists})")
+
+        # If pattern exists, also create memory observation about recurrence
+        if pattern_exists:
+            try:
+                from mcp__memory__add_observations import add_observations
+                add_observations([{
+                    'entityName': f"error_pattern_{error_type}",
+                    'contents': [f"RECURRENCE: {datetime.datetime.now().isoformat()} - {error_message}"]
+                }])
+            except Exception as memory_error:
+                logger.warning(f"Failed to record error recurrence: {memory_error}")
+
+    except Exception as e:
+        logger.error(f"Enhanced Sentry error handler failed: {e}")
+
+    # Always return the event to send to Sentry
+    return event
+
 def create_app():
     """Create and configure Flask application"""
-    app = Flask(__name__, 
+
+    # Initialize Sentry for error tracking (Black Box Thinking)
+    sentry_dsn = os.getenv('SENTRY_DSN', None)
+    if sentry_dsn:
+        sentry_sdk.init(
+            dsn=sentry_dsn,
+            integrations=[
+                FlaskIntegration(auto_enabling_integrations=False),
+                LoggingIntegration(level=logging.ERROR, event_level=logging.ERROR)
+            ],
+            traces_sample_rate=0.1,  # Performance monitoring
+            profiles_sample_rate=0.1,  # Performance profiling
+            environment=os.getenv('ENVIRONMENT', 'development'),
+            before_send=sentry_error_handler,  # Custom error processing
+        )
+        logger.info("Sentry error tracking initialized")
+
+    app = Flask(__name__,
                 template_folder='../templates',
                 static_folder='../static')
-    
+
     # Configuration
     app.config['SECRET_KEY'] = os.getenv('CLAUDEQUEUE_SECRET', 'dev-key-change-in-production')
     
@@ -229,6 +361,214 @@ def create_app():
         except Exception as e:
             return jsonify({'success': False, 'error': str(e)}), 500
 
+    @app.route('/api/death-spiral-metrics')
+    def api_death_spiral_metrics():
+        """Get death spiral detection metrics for the dashboard"""
+        try:
+            from .death_spiral_engine import death_spiral_engine
+            from .phantom_fix_detector import phantom_detector
+            from .frustration_detector import frustration_detector
+
+            # Get statistics from each detection system
+            spiral_stats = death_spiral_engine.get_spiral_statistics()
+            phantom_stats = phantom_detector.get_phantom_fix_stats()
+
+            # Get recent frustration events (last 24 hours)
+            frustration_history = frustration_detector.get_frustration_history(hours=24)
+            high_frustration_events = len([h for h in frustration_history
+                                         if 'content' in h and any(word in h['content'].lower()
+                                         for word in ['frustrated', 'annoying', 'broken', 'terrible'])])
+
+            # Calculate time saved (based on prevention of 43-minute failure scenarios)
+            phantom_fixes_prevented = phantom_stats.get('total', 0)
+            death_spirals_detected = len([s for s in death_spiral_engine.spiral_history
+                                        if not s.get('solution_found', False)])
+
+            # Estimate 15 minutes saved per phantom fix, 43 minutes per death spiral prevented
+            time_saved_minutes = (phantom_fixes_prevented * 15) + (death_spirals_detected * 43)
+
+            metrics = {
+                'totalErrors': len(death_spiral_engine.spiral_history) + phantom_stats.get('total', 0),
+                'autoRecovered': len([s for s in death_spiral_engine.spiral_history
+                                    if s.get('solution_found', False)]),
+                'patternsLearned': len(death_spiral_engine.critical_patterns),
+                'recoveryRate': f"{(spiral_stats.get('success_rate', 0) * 100):.0f}%",
+                'deathSpiralsDetected': death_spirals_detected,
+                'phantomFixes': phantom_fixes_prevented,
+                'highFrustrationEvents': high_frustration_events,
+                'timeSavedMinutes': time_saved_minutes,
+                'activeSessions': len(death_spiral_engine.active_sessions),
+                'averageIterations': spiral_stats.get('avg_attempts', 0),
+                'averageDuration': f"{spiral_stats.get('avg_duration_minutes', 0):.1f}m"
+            }
+
+            return jsonify(metrics)
+
+        except Exception as e:
+            logger.error(f"Failed to get death spiral metrics: {e}")
+            return jsonify({'error': 'Failed to load death spiral metrics'}), 500
+
+    @app.route('/api/death-spiral-warnings')
+    def api_death_spiral_warnings():
+        """Get death spiral detection warnings for the dashboard"""
+        try:
+            from .death_spiral_engine import death_spiral_engine
+
+            # Get current warnings and critical patterns
+            warnings = []
+            if hasattr(death_spiral_engine, 'active_sessions'):
+                for session_id, session_data in death_spiral_engine.active_sessions.items():
+                    if session_data.get('warning_level', 0) > 0:
+                        warnings.append({
+                            'sessionId': session_id,
+                            'warningLevel': session_data['warning_level'],
+                            'message': f"Session showing signs of death spiral (level {session_data['warning_level']})",
+                            'timestamp': session_data.get('last_updated', ''),
+                            'pattern': session_data.get('detected_pattern', 'unknown')
+                        })
+
+            return jsonify({'warnings': warnings})
+
+        except ImportError:
+            return jsonify({'warnings': []})
+        except Exception as e:
+            logger.error(f"Failed to get death spiral warnings: {e}")
+            return jsonify({'error': 'Failed to load death spiral warnings'}), 500
+
+    @app.route('/api/web-debug-protocol')
+    def api_web_debug_protocol():
+        """Get web debug protocol status and information"""
+        try:
+            from .death_spiral_engine import death_spiral_engine
+
+            # Get debug protocol status
+            debug_info = {
+                'protocolActive': getattr(death_spiral_engine, 'debug_protocol_active', False),
+                'debugSessions': len(getattr(death_spiral_engine, 'debug_sessions', {})),
+                'lastDebugActivity': getattr(death_spiral_engine, 'last_debug_activity', None),
+                'debugCapabilities': [
+                    'Error Detection',
+                    'Pattern Recognition',
+                    'Auto-Recovery',
+                    'Context Preservation'
+                ],
+                'currentContext': getattr(death_spiral_engine, 'current_context', {})
+            }
+
+            return jsonify(debug_info)
+
+        except ImportError:
+            return jsonify({
+                'protocolActive': False,
+                'debugSessions': 0,
+                'lastDebugActivity': None,
+                'debugCapabilities': [],
+                'currentContext': {}
+            })
+        except Exception as e:
+            logger.error(f"Failed to get web debug protocol info: {e}")
+            return jsonify({'error': 'Failed to load web debug protocol info'}), 500
+
+    @app.route('/api/death-spiral-patterns')
+    def api_death_spiral_patterns():
+        """Get death spiral patterns and detection information"""
+        try:
+            from .death_spiral_engine import death_spiral_engine
+
+            # Get patterns information
+            patterns = []
+            if hasattr(death_spiral_engine, 'critical_patterns'):
+                critical_patterns = death_spiral_engine.critical_patterns
+                if isinstance(critical_patterns, dict):
+                    # Dictionary format
+                    for pattern_name, pattern_data in critical_patterns.items():
+                        patterns.append({
+                            'name': pattern_name,
+                            'description': pattern_data.get('description', 'No description'),
+                            'detectionCount': pattern_data.get('detection_count', 0),
+                            'lastDetected': pattern_data.get('last_detected', None),
+                            'severity': pattern_data.get('severity', 'medium'),
+                            'recoveryStrategy': pattern_data.get('recovery_strategy', 'Manual intervention required')
+                        })
+                elif isinstance(critical_patterns, list):
+                    # List format
+                    for i, pattern in enumerate(critical_patterns):
+                        if isinstance(pattern, dict):
+                            patterns.append({
+                                'name': pattern.get('name', f'Pattern {i+1}'),
+                                'description': pattern.get('description', 'No description'),
+                                'detectionCount': pattern.get('detection_count', 0),
+                                'lastDetected': pattern.get('last_detected', None),
+                                'severity': pattern.get('severity', 'medium'),
+                                'recoveryStrategy': pattern.get('recovery_strategy', 'Manual intervention required')
+                            })
+                        else:
+                            patterns.append({
+                                'name': f'Pattern {i+1}',
+                                'description': str(pattern),
+                                'detectionCount': 0,
+                                'lastDetected': None,
+                                'severity': 'medium',
+                                'recoveryStrategy': 'Manual intervention required'
+                            })
+
+            pattern_stats = {
+                'totalPatterns': len(patterns),
+                'activePatterns': len([p for p in patterns if p.get('detectionCount', 0) > 0]),
+                'recentPatterns': len([p for p in patterns if p.get('lastDetected')]),
+                'patterns': patterns
+            }
+
+            return jsonify(pattern_stats)
+
+        except ImportError:
+            return jsonify({
+                'totalPatterns': 0,
+                'activePatterns': 0,
+                'recentPatterns': 0,
+                'patterns': []
+            })
+        except Exception as e:
+            logger.error(f"Failed to get death spiral patterns: {e}")
+            return jsonify({'error': 'Failed to load death spiral patterns'}), 500
+
+    # Black Box Thinking - Error Testing Endpoint (Development Only)
+    @app.route('/api/test-error', methods=['POST'])
+    def api_test_error():
+        """Test error capture and task generation (development only)"""
+        if not os.getenv('DEBUG_MODE', '').lower() == 'true':
+            return jsonify({'error': 'Error testing disabled in production'}), 403
+
+        try:
+            data = request.json or {}
+            error_type = data.get('error_type', 'connection_refused')
+
+            if error_type == 'connection_refused':
+                # Simulate the connection refused error we encountered
+                raise ConnectionRefusedError("localhost:7600 connection refused - server not running")
+            elif error_type == 'missing_template':
+                # Simulate template not found error
+                return render_template('nonexistent_template.html')
+            elif error_type == 'division_zero':
+                # Simulate mathematical error
+                result = 1 / 0
+            elif error_type == 'key_error':
+                # Simulate missing key error
+                test_dict = {'a': 1}
+                return test_dict['missing_key']
+            else:
+                # Generic test error
+                raise Exception(f"Test error triggered: {error_type}")
+
+        except Exception as e:
+            # This will be caught by Sentry and create a ClaudeQueue task
+            sentry_sdk.capture_exception(e)
+            return jsonify({
+                'success': True,
+                'message': 'Error captured and task created for analysis',
+                'error_type': type(e).__name__
+            })
+
     @app.route('/api/quick-add', methods=['POST'])
     def api_quick_add():
         """Quick add task with minimal information"""
@@ -365,6 +705,152 @@ def create_app():
                 'count': len(executions)
             })
         except Exception as e:
+            return jsonify({'success': False, 'error': str(e)}), 500
+
+    @app.route('/api/task/<int:task_id>/prompt', methods=['GET'])
+    def api_get_task_prompt(task_id):
+        """Get task prompt and metadata for viewing or editing"""
+        try:
+            db = get_db()
+            task = db.get_task(task_id)
+
+            if not task:
+                return jsonify({'success': False, 'error': 'Task not found'}), 404
+
+            # Get the prompt content
+            prompt_content = task.get('prompt', '')
+
+            # If it's a file-based task, read the prompt from file
+            if task.get('source', '').startswith('file_') and task.get('file_path'):
+                try:
+                    file_path = Path(task['file_path'])
+                    if file_path.exists():
+                        prompt_content = file_path.read_text(encoding='utf-8')
+                except Exception as e:
+                    logger.warning(f"Could not read file prompt for task {task_id}: {e}")
+
+            return jsonify({
+                'success': True,
+                'task': task,
+                'prompt': prompt_content
+            })
+        except Exception as e:
+            logger.error(f"Error getting task prompt: {e}")
+            return jsonify({'success': False, 'error': str(e)}), 500
+
+    @app.route('/api/task/<int:task_id>/prompt', methods=['PUT'])
+    def api_update_task_prompt(task_id):
+        """Update task prompt"""
+        try:
+            data = request.json
+            new_prompt = data.get('prompt', '').strip()
+
+            if not new_prompt:
+                return jsonify({'success': False, 'error': 'Prompt cannot be empty'}), 400
+
+            db = get_db()
+            task = db.get_task(task_id)
+
+            if not task:
+                return jsonify({'success': False, 'error': 'Task not found'}), 404
+
+            # Update the task prompt in database
+            db.execute_query(
+                "UPDATE tasks SET prompt = ?, updated_at = ? WHERE id = ?",
+                (new_prompt, datetime.datetime.now().isoformat(), task_id)
+            )
+
+            # If it's a file-based task, also update the file
+            if task.get('source', '').startswith('file_') and task.get('file_path'):
+                try:
+                    file_path = Path(task['file_path'])
+                    if file_path.exists():
+                        # Create backup first
+                        backup_path = file_path.with_suffix(f'{file_path.suffix}.backup')
+                        file_path.rename(backup_path)
+
+                        # Write new content
+                        file_path.write_text(new_prompt, encoding='utf-8')
+                        logger.info(f"Updated file prompt for task {task_id}: {file_path}")
+                except Exception as e:
+                    logger.warning(f"Could not update file prompt for task {task_id}: {e}")
+
+            # Emit update event
+            socketio.emit('task_updated', {
+                'task_id': task_id,
+                'field': 'prompt',
+                'action': 'prompt_updated'
+            })
+
+            return jsonify({
+                'success': True,
+                'message': 'Task prompt updated successfully'
+            })
+        except Exception as e:
+            logger.error(f"Error updating task prompt: {e}")
+            return jsonify({'success': False, 'error': str(e)}), 500
+
+    @app.route('/api/task/<int:task_id>/execute-immediate', methods=['POST'])
+    def api_execute_single_task(task_id):
+        """Execute a single task immediately (alternative endpoint for modal execution)"""
+        try:
+            db = get_db()
+            task = db.get_task(task_id)
+
+            if not task:
+                return jsonify({'success': False, 'error': 'Task not found'}), 404
+
+            # Check if already running
+            running_executions = [ex for ex in active_executions.values()
+                                if hasattr(ex, 'task_id') and ex.task_id == task_id]
+            if running_executions:
+                return jsonify({'success': False, 'error': 'Task is already running'}), 409
+
+            # Start execution using the new modular executor
+            permissions_mode = 'skip' if task.get('skip_permissions') else 'ask'
+
+            # Determine working directory based on project context
+            from config import PROJECTS
+            project_key = task.get('project_context', 'general')
+            project_config = PROJECTS.get(project_key, PROJECTS['general'])
+            working_directory = str(Path(__file__).parent.parent / project_config['path'])
+
+            executor = ClaudeTaskExecutor(
+                task_id=task_id,
+                prompt=task['prompt'],
+                project_context=project_key,
+                permissions_mode=permissions_mode,
+                db=db,
+                socketio=socketio,
+                working_directory=working_directory,
+                model_type=task.get('model_type', 'standard')
+            )
+
+            active_executions[task_id] = executor
+
+            # Execute in background thread
+            execution_thread = threading.Thread(
+                target=executor.execute_async,
+                daemon=True
+            )
+            execution_thread.start()
+
+            # Update task status
+            db.update_task_status(task_id, 'running')
+
+            socketio.emit('task_started', {
+                'task_id': task_id,
+                'execution_id': task_id,
+                'source': 'modal_execute'
+            })
+
+            return jsonify({
+                'success': True,
+                'execution_id': task_id,
+                'message': 'Task execution started from modal interface'
+            })
+        except Exception as e:
+            logger.error(f"Error executing task from modal: {e}")
             return jsonify({'success': False, 'error': str(e)}), 500
 
     @app.route('/api/continue-task', methods=['POST'])
@@ -633,6 +1119,214 @@ Please respond in context of our previous conversation."""
             logger.error(f"Queue todo error: {e}")
             return jsonify({'success': False, 'error': str(e)}), 500
 
+    @app.route('/tasks')
+    def tasks_page():
+        """Comprehensive tasks page showing all task data"""
+        return render_template('tasks.html')
+
+    def aggregate_task_data():
+        """Aggregate task data from both file system and database"""
+        try:
+            db = get_db()
+            aggregated_tasks = []
+
+            # 1. Get database tasks
+            db_tasks = db.get_tasks(limit=1000)  # Get more for comprehensive view
+            for task in db_tasks:
+                aggregated_tasks.append({
+                    'id': task.get('id'),
+                    'source': 'database',
+                    'shortcode': task.get('shortcode', f"T{task.get('id')}"),
+                    'name': task.get('name', 'Unnamed Task'),
+                    'description': extract_task_description(task.get('prompt', '')),
+                    'status': task.get('status', 'pending'),
+                    'priority': task.get('priority', 3),
+                    'queue_type': task.get('queue_type', 'coding'),
+                    'agent_type': task.get('agent_type', 'auto'),
+                    'project_context': task.get('project_context', 'general'),
+                    'created_at': task.get('created_at'),
+                    'updated_at': task.get('updated_at'),
+                    'completed_at': task.get('completed_at'),
+                    'model_type': task.get('model_type', 'standard'),
+                    'prompt': task.get('prompt', ''),
+                    'view_url': f"/tasks/{task.get('id')}"
+                })
+
+            # 2. Get file system tasks - Pending
+            pending_dir = Path("C:/Users/julia/ClaudeQueue/pending")
+            if pending_dir.exists():
+                for task_file in pending_dir.glob("*.txt"):
+                    try:
+                        content = task_file.read_text(encoding='utf-8').strip()
+                        file_stats = task_file.stat()
+
+                        # Parse filename for metadata
+                        filename = task_file.name
+                        file_parts = filename.replace('.txt', '').split('_')
+
+                        # Extract timestamp and priority if available
+                        timestamp = None
+                        priority = 3
+                        workflow = 'coding'
+
+                        if file_parts[0].isdigit():
+                            timestamp = datetime.datetime.fromtimestamp(int(file_parts[0])).isoformat()
+
+                        for part in file_parts:
+                            if part.startswith('priority'):
+                                try:
+                                    priority = int(part.replace('priority', ''))
+                                except:
+                                    priority = 3
+                            elif part in ['planning', 'coding']:
+                                workflow = part
+
+                        aggregated_tasks.append({
+                            'id': f"file_pending_{task_file.stem}",
+                            'source': 'file_pending',
+                            'shortcode': f"FP{len(aggregated_tasks)}",
+                            'name': content[:50] + "..." if len(content) > 50 else content,
+                            'description': content[:200] + "..." if len(content) > 200 else content,
+                            'status': 'pending',
+                            'priority': priority,
+                            'queue_type': workflow,
+                            'agent_type': 'auto',
+                            'project_context': 'claudequeue',
+                            'created_at': timestamp or datetime.datetime.fromtimestamp(file_stats.st_ctime).isoformat(),
+                            'updated_at': datetime.datetime.fromtimestamp(file_stats.st_mtime).isoformat(),
+                            'completed_at': None,
+                            'model_type': 'standard',
+                            'prompt': content,
+                            'file_path': str(task_file)
+                        })
+                    except Exception as e:
+                        logger.warning(f"Error processing pending file {task_file}: {e}")
+
+            # 3. Get file system tasks - Completed
+            completed_dir = Path("C:/Users/julia/ClaudeQueue/completed")
+            if completed_dir.exists():
+                for task_file in completed_dir.glob("*.txt"):
+                    try:
+                        content = task_file.read_text(encoding='utf-8').strip()
+                        file_stats = task_file.stat()
+
+                        # Parse filename for metadata
+                        filename = task_file.name
+                        file_parts = filename.replace('.txt', '').split('_')
+
+                        timestamp = None
+                        if file_parts[0].isdigit():
+                            timestamp = datetime.datetime.fromtimestamp(int(file_parts[0])).isoformat()
+
+                        aggregated_tasks.append({
+                            'id': f"file_completed_{task_file.stem}",
+                            'source': 'file_completed',
+                            'shortcode': f"FC{len(aggregated_tasks)}",
+                            'name': content[:50] + "..." if len(content) > 50 else content,
+                            'description': content[:200] + "..." if len(content) > 200 else content,
+                            'status': 'completed',
+                            'priority': 3,
+                            'queue_type': 'coding',
+                            'agent_type': 'auto',
+                            'project_context': 'claudequeue',
+                            'created_at': timestamp or datetime.datetime.fromtimestamp(file_stats.st_ctime).isoformat(),
+                            'updated_at': datetime.datetime.fromtimestamp(file_stats.st_mtime).isoformat(),
+                            'completed_at': datetime.datetime.fromtimestamp(file_stats.st_mtime).isoformat(),
+                            'model_type': 'standard',
+                            'prompt': content,
+                            'file_path': str(task_file)
+                        })
+                    except Exception as e:
+                        logger.warning(f"Error processing completed file {task_file}: {e}")
+
+            # 4. Get file system tasks - Failed
+            failed_dir = Path("C:/Users/julia/ClaudeQueue/failed")
+            if failed_dir.exists():
+                for task_file in failed_dir.glob("*.txt"):
+                    try:
+                        content = task_file.read_text(encoding='utf-8').strip()
+                        file_stats = task_file.stat()
+
+                        # Parse filename for metadata
+                        filename = task_file.name
+                        file_parts = filename.replace('.txt', '').split('_')
+
+                        timestamp = None
+                        if file_parts[0].isdigit():
+                            timestamp = datetime.datetime.fromtimestamp(int(file_parts[0])).isoformat()
+
+                        aggregated_tasks.append({
+                            'id': f"file_failed_{task_file.stem}",
+                            'source': 'file_failed',
+                            'shortcode': f"FF{len(aggregated_tasks)}",
+                            'name': content[:50] + "..." if len(content) > 50 else content,
+                            'description': content[:200] + "..." if len(content) > 200 else content,
+                            'status': 'failed',
+                            'priority': 3,
+                            'queue_type': 'coding',
+                            'agent_type': 'auto',
+                            'project_context': 'claudequeue',
+                            'created_at': timestamp or datetime.datetime.fromtimestamp(file_stats.st_ctime).isoformat(),
+                            'updated_at': datetime.datetime.fromtimestamp(file_stats.st_mtime).isoformat(),
+                            'completed_at': datetime.datetime.fromtimestamp(file_stats.st_mtime).isoformat(),
+                            'model_type': 'standard',
+                            'prompt': content,
+                            'file_path': str(task_file)
+                        })
+                    except Exception as e:
+                        logger.warning(f"Error processing failed file {task_file}: {e}")
+
+            # 5. Sort by created_at (newest first)
+            aggregated_tasks.sort(key=lambda x: x.get('created_at') or '1970-01-01', reverse=True)
+
+            return aggregated_tasks
+
+        except Exception as e:
+            logger.error(f"Error aggregating task data: {e}")
+            return []
+
+    @app.route('/api/tasks/all')
+    def api_get_all_tasks():
+        """Get all tasks from both database and file system"""
+        try:
+            aggregated_tasks = aggregate_task_data()
+
+            # Calculate summary statistics
+            stats = {
+                'total_tasks': len(aggregated_tasks),
+                'database_tasks': len([t for t in aggregated_tasks if t['source'] == 'database']),
+                'pending_files': len([t for t in aggregated_tasks if t['source'] == 'file_pending']),
+                'completed_files': len([t for t in aggregated_tasks if t['source'] == 'file_completed']),
+                'failed_files': len([t for t in aggregated_tasks if t['source'] == 'file_failed']),
+                'by_status': {
+                    'pending': len([t for t in aggregated_tasks if t['status'] == 'pending']),
+                    'running': len([t for t in aggregated_tasks if t['status'] == 'running']),
+                    'completed': len([t for t in aggregated_tasks if t['status'] == 'completed']),
+                    'failed': len([t for t in aggregated_tasks if t['status'] == 'failed']),
+                    'cancelled': len([t for t in aggregated_tasks if t['status'] == 'cancelled'])
+                },
+                'by_queue_type': {
+                    'coding': len([t for t in aggregated_tasks if t['queue_type'] == 'coding']),
+                    'planning': len([t for t in aggregated_tasks if t['queue_type'] == 'planning'])
+                }
+            }
+
+            return jsonify({
+                'success': True,
+                'tasks': aggregated_tasks,
+                'stats': stats,
+                'timestamp': datetime.datetime.now().isoformat()
+            })
+
+        except Exception as e:
+            logger.error(f"Error in api_get_all_tasks: {e}")
+            return jsonify({
+                'success': False,
+                'error': str(e),
+                'tasks': [],
+                'stats': {}
+            }), 500
+
     @app.route('/api/claudequeue-tasks')
     def api_claudequeue_tasks():
         """API endpoint to fetch ClaudeQueue task data for summary dashboard"""
@@ -765,9 +1459,114 @@ Please respond in context of our previous conversation."""
         """Handle client disconnection"""
         logger.info(f"Client disconnected: {request.sid}")
 
+    # Universal Error Webhook for Cross-Project Error Analysis
+    @app.route('/api/error-webhook', methods=['POST'])
+    def error_webhook():
+        """Universal error webhook that accepts errors from any source and creates analysis tasks"""
+        try:
+            # Parse incoming error data
+            error_data = request.get_json() if request.is_json else {"error": request.get_data(as_text=True)}
+
+            # Extract error information
+            error_message = error_data.get('error', 'Unknown error')
+            project_name = error_data.get('project', 'Unknown')
+            severity = error_data.get('severity', 'ERROR')
+            error_type = error_data.get('type', 'RuntimeError')
+            context = error_data.get('context', {})
+
+            # Check memory for similar error patterns using MCP
+            try:
+                similar_patterns = mcp__memory__search_nodes(f"error pattern {error_type}")
+                pattern_exists = len(similar_patterns.get('entities', [])) > 0
+            except:
+                pattern_exists = False
+
+            # Priority mapping based on severity
+            priority_map = {
+                'CRITICAL': 1,
+                'ERROR': 2,
+                'WARNING': 3,
+                'INFO': 4
+            }
+            priority = priority_map.get(severity.upper(), 2)
+
+            # If similar pattern exists, check if auto-fix can be applied
+            if pattern_exists:
+                # TODO: Implement auto-fix logic based on stored patterns
+                logger.info(f"Similar error pattern found for {error_type}")
+
+            # Create comprehensive analysis task
+            task_prompt = f"""
+UNIVERSAL ERROR ANALYSIS - {project_name}
+
+Error Type: {error_type}
+Severity: {severity}
+Message: {error_message}
+Project: {project_name}
+Timestamp: {datetime.datetime.now().isoformat()}
+Context: {json.dumps(context, indent=2) if context else 'None'}
+
+ANALYSIS REQUIREMENTS:
+1. Use mcp__memory__search_nodes to check for similar error patterns
+2. If pattern exists, apply known solution from memory
+3. If new pattern, analyze root cause and implement fix
+4. Use mcp__memory__create_entities to store new error pattern → solution mapping
+5. Test fix using appropriate MCP tools (mcp__playwright__ for UI, mcp__filesystem__ for files)
+6. Verify solution works before marking complete
+
+EXPECTED OUTCOME:
+- Error fixed and verified working
+- Pattern stored in memory for future auto-resolution
+- Root cause analysis documented
+"""
+
+            # Create ClaudeQueue task
+            db = get_db()
+            shortcode = f"ERR{random.randint(1000, 9999)}"
+
+            task_id = db.create_task(
+                name=f"Error Analysis - {project_name} - {error_type}",
+                prompt=task_prompt,
+                shortcode=shortcode,
+                priority=priority,
+                model_type='standard',
+                queue_type='coding',
+                agent_type='VERIFICATION_FINISHUP_AGENT',
+                skip_permissions=True,
+                project_context='general'
+            )
+
+            logger.info(f"Created error analysis task {shortcode} for {project_name} - {error_type}")
+
+            return jsonify({
+                'success': True,
+                'message': f'Error analysis task created: {shortcode}',
+                'task_id': task_id,
+                'shortcode': shortcode,
+                'priority': priority,
+                'pattern_existed': pattern_exists
+            })
+
+        except Exception as e:
+            logger.error(f"Error webhook processing failed: {e}")
+            return jsonify({
+                'success': False,
+                'error': f'Failed to process error webhook: {str(e)}'
+            }), 500
+
+    # Removed old error submission routes - replaced by autonomous verification system
+    # Death Spiral Detection API Endpoints
+
+
     # Error handlers
     @app.errorhandler(404)
     def not_found(error):
+        # Don't interfere with API routes - let them handle their own responses
+        from flask import request
+        if request.path.startswith('/api/'):
+            # Return the original error response for API routes
+            raise error
+        # Default JSON response for other 404s
         return jsonify({'success': False, 'error': 'Not found'}), 404
 
     @app.errorhandler(500)

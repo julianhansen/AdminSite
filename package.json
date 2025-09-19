@@ -1,0 +1,15 @@
+{
+  "name": "claudequeue-error-tracking",
+  "version": "1.0.0",
+  "description": "Black box thinking system with Sentry MCP for ClaudeQueue",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@sentry/node": "^7.0.0"
+  },
+  "keywords": ["mcp", "sentry", "error-tracking", "claudequeue"],
+  "author": "Julian Hansen",
+  "license": "MIT"
+}

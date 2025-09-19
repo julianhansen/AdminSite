@@ -4,15 +4,19 @@
     "2": {"name": "Analytics", "icon": "📊", "order": 2},
     "3": {"name": "History", "icon": "📜", "order": 3},
     "4": {"name": "Monitor", "icon": "📈", "order": 4},
-    "5": {"name": "Admin", "icon": "⚙️", "order": 5}
+    "5": {"name": "Admin", "icon": "⚙️", "order": 5},
+    "6": {"name": "Errors", "icon": "🚨", "order": 6}
   },
   "pages": {
-    "dashboard.html": {"category": "Queue", "name": "Task Dashboard", "order": 1},
-    "todos.html": {"category": "Queue", "name": "Todo Management", "order": 2},
+    "dashboard.html": {"category": "Queue", "name": "Dashboard", "order": 1},
+    "tasks.html": {"category": "Queue", "name": "All Tasks", "order": 2},
+    "todos.html": {"category": "Queue", "name": "Todo Management", "order": 3},
     "intelligence.html": {"category": "Analytics", "name": "Task Intelligence", "order": 1},
-    "task_summary.html": {"category": "Analytics", "name": "Task Summaries", "order": 2},
+    "task_summary.html": {"category": "Analytics", "name": "Task Summary", "order": 2},
     "history.html": {"category": "History", "name": "Task History", "order": 1},
     "health_dashboard.html": {"category": "Monitor", "name": "System Health", "order": 1},
-    "html_categorizer.html": {"category": "Admin", "name": "Navigation Manager", "order": 1}
+    "html_categorizer.html": {"category": "Admin", "name": "Navigation Manager", "order": 1},
+    "submit_error.html": {"category": "Errors", "name": "Submit Error", "order": 1},
+    "error_analysis.html": {"category": "Errors", "name": "Error Analysis", "order": 2}
   }
 }
